@@ -33,7 +33,7 @@ R("if(s.gkTip)save.gkTip=1;",
   "if(s.social&&typeof s.social==='object'){const q=s.social,o={fw:0,fl:0,cw:0,cl:0,cn:0,cday:'',claim:{},sent:{}};for(const k of['fw','fl','cw','cl','cn'])o[k]=Math.max(0,Math.min(1e7,q[k]|0));"
   "o.cday=typeof q.cday==='string'&&q.cday.length<12?q.cday:'';const ok=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{6,40}$/.test(x);"
   "for(const b of['claim','sent'])if(q[b]&&typeof q[b]==='object'){let n=0;for(const k in q[b])if(ok(k)&&n<200){o[b][k]=Math.max(0,+q[b][k]||0);n++;}}save.social=o;}")
-R("window.__PH={doPull,pullOnce,", "window.__PH={doPull,pullOnce,SOC,SOCD,socS,socOn,socStart,socStop,socAdd,socAccept,socDecline,socRemove,socGift,socGiftReady,socClaim,socClaimLeft,socGiftsWaiting,socInvite,socInvCheck,socResult,socWipe,socOpp,socCoopCfg,socStats,socPush,socListen,socUsers,socRkHtml,socFrHtml,socTabs,socPlayPick,NET,netReset,netBegin,hkSwap,todayKey,kitSync,TEAM,netInfo,netReady,netOnMsg,netAutoSwitch,netSetRemote,")
+R("window.__PH={doPull,pullOnce,", "window.__PH={doPull,pullOnce,socClaimBox,SOC,SOCD,socS,socOn,socStart,socStop,socAdd,socAccept,socDecline,socRemove,socGift,socGiftReady,socClaim,socClaimLeft,socGiftsWaiting,socInvite,socInvCheck,socResult,socWipe,socOpp,socCoopCfg,socStats,socPush,socListen,socUsers,socRkHtml,socFrHtml,socTabs,socPlayPick,NET,netReset,netBegin,hkSwap,todayKey,kitSync,TEAM,netInfo,netReady,netOnMsg,netAutoSwitch,netSetRemote,")
 # the account window says what is stored — now also the friends data
 R("__L('저장하는 것: 게임 진행(포인트·펭귄·기록)과 Google 계정의 이메일 주소. 광고나 다른 용도로 쓰지 않아요.')",
   "__L('저장하는 것: 게임 진행(포인트·펭귄·기록), Google 계정의 이메일 주소, 친구 기능을 쓰면 친구 코드·이름·랭킹 기록·친구 목록. 광고나 다른 용도로 쓰지 않아요.')")

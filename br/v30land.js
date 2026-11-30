@@ -50,10 +50,29 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
     if(id==='sSet'&&land)ok(r.oneLine,'sSet: title and 완료 share one top line in landscape');
     if(id==='sSet'&&!land)ok(!r.oneLine,'sSet: '+mode+' keeps its usual header (title on top, 완료 at the bottom)');
   }
+  if(land){   // weekly 2026-11-30: the mode titles were cut with "…" at five per row (ja / en)
+    const cut=await E(()=>{window.__PH.goScreen('sMode');return [...document.querySelectorAll('#sMode .mode>b')].filter(b=>b.getBoundingClientRect().width>0&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent);});
+    ok(cut.length===0,'sMode: no mode title is cut off'+(cut.length?' '+cut.join(', '):''));
+  }
   if(land){
     const s=await E(()=>{window.__PH.goScreen('sSet');const rows=[...document.querySelectorAll('#setList>*')].filter(e=>e.getBoundingClientRect().height>0);const xs=new Set(rows.map(e=>Math.round(e.getBoundingClientRect().left)));return xs.size;});
     ok(s>=2,'settings: two columns in landscape ('+s+' column starts)');
   }
+  // weekly 2026-11-30: the 🧊 / 오늘의 목표 pair slid under the dock on short screens (360×740, 1366×768, 1000×620) — now one row or hidden, never under it
+  const duo=await E(()=>{const P=window.__PH;P.goScreen('sMenu');const how=P.hmDuoFit();const d=document.querySelector('.hm-duo').getBoundingClientRect(),k=document.querySelector('.dock').getBoundingClientRect();
+    return {how,dB:Math.round(d.bottom),dH:Math.round(d.height),kT:Math.round(k.top)};});
+  ok(duo.dH===0||duo.dB<=duo.kT,'home: the 🧊 / 목표 cards are not under the dock ('+duo.how+', bottom '+duo.dB+' ≤ dock '+duo.kT+')');
+  if(mode==='tall')ok(duo.how==='fit'&&duo.dH>0,'home on a 390×844 phone: both cards shown as before');
+  // weekly 2026-11-30: the hidden achievement pop-up peeked 5 px in at the right edge on every screen; FEVER covered ⚡ SUDDEN DEATH on PC / landscape
+  const hud=await E(()=>{const a=document.getElementById('achPop').getBoundingClientRect();const P=window.__PH;
+    P.startMatch({mode:'quick',size:3,time:180,diff:'normal',tag:'T',oppTypes:['basic','fast','strong']});document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
+    const mt=document.getElementById('modeTag');mt.textContent='⚡ SUDDEN DEATH';mt.classList.add('sd');const f=document.getElementById('fever');f.textContent='🔥 FEVER 3';f.className='on';
+    mt.getAnimations().forEach(a=>{a.pause();a.currentTime=400;});const mb=mt.getBoundingClientRect(),mc=Math.round((mb.left+mb.right)/2);
+    const m=mt.getBoundingClientRect(),v=f.getBoundingClientRect();const r={mc,achL:Math.round(a.left),vw:innerWidth,ov:m.left<v.right&&v.left<m.right&&m.top<v.bottom&&v.top<m.bottom,m:[m.top,m.bottom].map(Math.round),v:[v.top,v.bottom].map(Math.round)};
+    f.className='';mt.classList.remove('sd');P.toMenu();return r;});
+  ok(hud.achL>=hud.vw,'the hidden achievement pop-up is fully off screen ('+hud.achL+' ≥ '+hud.vw+')');
+  ok(Math.abs(hud.mc-hud.vw/2)<=4,'⚡ SUDDEN DEATH stays centred while it pulses (centre '+hud.mc+' of '+hud.vw+')');
+  ok(!hud.ov,'FEVER does not cover the line under the scoreboard (mode tag '+hud.m.join('–')+', fever '+hud.v.join('–')+')');
   const ps=await E(()=>{window.__PH.goScreen('sPass');document.getAnimations().forEach(a=>{try{a.finish();}catch(e){}});const tr=document.getElementById('psTrack'),lab=tr.querySelector('.ps-lab'),c0=tr.querySelector('.ps-col'),done=document.querySelector('#sPass .pp-panel>.row .btn');
     const b=e=>e.getBoundingClientRect();return {labR:b(lab).right,c0L:b(c0).left,trB:b(tr).bottom,trT:b(tr).top,doneB:b(done).bottom,vh:innerHeight};});
   ok(ps.c0L>=ps.labR-1,'pass: tier 1 is not hidden under the track labels ('+Math.round(ps.c0L)+' ≥ '+Math.round(ps.labR)+')');

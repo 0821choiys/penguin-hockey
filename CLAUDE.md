@@ -123,7 +123,7 @@ I18N_LAX=1 python3 apply_v10.py   # dev only: untranslated strings fall back to 
 `apply_v10.py` starts from `v9.html`, applies exact-anchor patches `R(old,new,cnt)` (aborts on mismatch), then runs the
 feature patch files in order: … `v17_feat.py`, `v18_species.py`, `v19_gfx.py`, `patchlib.py`, `v21_rarity.py`, `v22_rules.py`,
 `v23_cast.py`, `v24_pass.py`, `v25_cine.py`, `v26_sig.py`, `v27_pro.py`, `v28_app.py`, `v29_gfx.py`, `v30_land.py`, `v31_net.py`,
-`v32_bond.py`, `v33_daily.py`, `v34_clutch.py`, `v35_acct.py`, `v36_ctl.py`, `v37_weekly.py` (weekly fixes 2026-11-09), `v38_hockey.py`, `v39_luxe.py`, `v40_mate.py`, `v41_card.py`, `v42_store.py`, `v43_model.py`, `v44_fun.py`, `v45_stick.py`, `v46_kit.py`, `v47_mascot.py`, `v48_ice.py`, `v49_run.py`, `v50_qual.py`, `v51_gk.py`, `v52_social.py`, then `v16_i18n.py` (must stay after every patch that adds Korean text) and `v20_bundle.py`.
+`v32_bond.py`, `v33_daily.py`, `v34_clutch.py`, `v35_acct.py`, `v36_ctl.py`, `v37_weekly.py` (weekly fixes 2026-11-09), `v38_hockey.py`, `v39_luxe.py`, `v40_mate.py`, `v41_card.py`, `v42_store.py`, `v43_model.py`, `v44_fun.py`, `v45_stick.py`, `v46_kit.py`, `v47_mascot.py`, `v48_ice.py`, `v49_run.py`, `v50_qual.py`, `v51_gk.py`, `v52_social.py`, `v53_weekly.py` (weekly fixes 2026-11-30), then `v16_i18n.py` (must stay after every patch that adds Korean text) and `v20_bundle.py`.
 - Feature code lives in `vNN_*.js` / `.css`, inserted before `/* ================= INIT ================= */`.
 - `patchlib.py`: `RF(name,new)` replaces a whole function, `FN(name)` returns it, `RIN(fn,old,new)` edits inside one function.
 - `loadSave()` runs early (before the feature modules): helpers it calls must use literals only.
@@ -193,7 +193,7 @@ feature patch files in order: … `v17_feat.py`, `v18_species.py`, `v19_gfx.py`,
   `node msclab.js <tag> <all|row1|row2|sp:…|anim:…|hs:A:B:u|col>` and `node msccut.js <tag> <intro|end:win|end:lose|end:draw|pv:mas:res> <t,…> [mascot] [opp name | @mascot] [tall|pc|wide]` (CURRENT `v47_mascot.js`, no rebuild),
   `node v29gfx.js pc|tall|padp|wide` (shadow map / fitted shadow camera / smoother models), `node gfxshot.js <mode> <quality> <tag>` and
   `node modelab.js` (before/after screenshots), `node v28app.js tall ko` (the game inside the app with a mock of the Android side: purchase taps, back button on every screen, pause, exit).
-  Screenshots go to `br/shots/`. Look at them — passing asserts are not enough for visual work.
+  Screenshots go to `br/shots/` (kept in git as an empty folder with `.gitkeep` since 2026-11-30 — several scripts do not create it and crashed on a fresh clone). Look at them — passing asserts are not enough for visual work.
   CSS animations stand still at their first frame in these headless captures: seek them with `document.getAnimations()` before a shot.
 - Cloud box has 2 cores: the full browser list takes ≈ 2.5 h. Run browser tests one after another (not next to `runsuites.sh` or
   `rulesim`), and run `SHOTS=1 node i18nscan.js` with a long timeout (> 25 min each under load). `i18nscan` ignores the 9 px larger

@@ -42,7 +42,7 @@ R("  if(G.paused){show('sPause');}else{hideAll();blurUI();}","  if(G.paused){sho
 R("const h=(G.t*.5)%1,c=new T.Color().setHSL(h,.9,.65);return[c.r","const h=(G.t*.5)%1,c=trailTmp.setHSL(h,.9,.65);trailArr[0]=c.r;trailArr[1]=c.g;trailArr[2]=c.b;return trailArr;return[c.r")
 # HUD element + CSS
 R('</body>','<div id="achPop" role="status" aria-live="polite"></div>\n</body>')
-R("</style>","""#achPop{position:fixed;z-index:60;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 70px);display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--puck);border-radius:16px;padding:8px 14px;box-shadow:0 12px 30px rgba(2,10,24,.5);transform:translateX(130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:min(320px,80vw)}
+R("</style>","""#achPop{position:fixed;z-index:60;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 70px);display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--puck);border-radius:16px;padding:8px 14px;box-shadow:0 12px 30px rgba(2,10,24,.5);transform:translateX(calc(100% + 40px + env(safe-area-inset-right,0px)));transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:min(320px,80vw)}
 #achPop.on{transform:none}#achPop i{font-style:normal;font-size:28px}#achPop small{display:block;font-size:12px;color:var(--puck)}#achPop b{font-size:16px}#achPop span{font:700 16px 'Fredoka',sans-serif;color:var(--puck);margin-left:auto}
 body.rm #achPop{transition:none}
 .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}

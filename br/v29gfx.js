@@ -35,13 +35,17 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
     P.startMatch({mode:'quick',size:3,time:180,diff:'normal',tag:'T',oppTypes:['basic','fast','strong']});document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
     G.state='play';G.stateT=0;for(let i=0;i<60*3;i++){P.step(1/60);}P.updateCamera(1);for(let i=0;i<40;i++)P.shFit();
     const S=P.shState(),c=P.sun.shadow.camera,v=new T.Vector3();let inside=0,all=0;
-    for(const p of G.pengs.concat(G.ref&&G.ref.pg?[{rx:G.ref.x,rz:G.ref.z}]:[])){for(const y of[0,1.7]){v.set(p.rx,y,p.rz).applyMatrix4(S.inv);all++;if(v.x>=c.left&&v.x<=c.right&&v.y>=c.bottom&&v.y<=c.top)inside++;}}
+    // only what the player can see needs a shadow: a goalie far off the side of a portrait screen (NDC x ≈ ±3) may sit outside the fitted box
+    // (weekly 2026-11-30: since v48 the seeded play leaves the far goalie off a 390 px wide view — it was never on screen)
+    let off=0;const q=new T.Vector3();
+    for(const p of G.pengs.concat(G.ref&&G.ref.pg?[{rx:G.ref.x,rz:G.ref.z}]:[])){for(const y of[0,1.7]){q.set(p.rx,y,p.rz).project(P.camera);if(Math.abs(q.x)>1.1||Math.abs(q.y)>1.1||q.z>1){off++;continue;}
+      v.set(p.rx,y,p.rz).applyMatrix4(S.inv);all++;if(v.x>=c.left&&v.x<=c.right&&v.y>=c.bottom&&v.y<=c.top)inside++;}}
     const snapped=Math.abs(c.left/S.texel-Math.round(c.left/S.texel))<1e-3;
     const size0=S.size;G.cam.x+=1.2;G.cam.z+=.6;P.updateCamera(1);for(let i=0;i<5;i++)P.shFit();const size1=S.size;
     P.perf.scale=.7;P.applyQuality();const half=P.sun.shadow.mapSize.x;P.perf.scale=1;P.applyQuality();
-    return {size:size0,texel:S.texel,inside,all,snapped,size1,half,near:c.near,far:c.far};});
+    return {size:size0,texel:S.texel,inside,all,off,snapped,size1,half,near:c.near,far:c.far};});
   ok(g.texel*100<1.95,'in a match on 최고: shadow texel (less than half the old 3.9 cm) '+(g.texel*100).toFixed(2)+' cm (was 3.9 cm), shadow square '+g.size+' m');
-  ok(g.inside===g.all,'every skater, goalie and the referee is inside the shadow camera ('+g.inside+'/'+g.all+' points)');
+  ok(g.inside===g.all&&g.all>=8,'every skater, goalie and the referee on screen is inside the shadow camera ('+g.inside+'/'+g.all+' points, '+g.off+' off screen)');
   ok(g.snapped,'the shadow camera sits on whole texels');
   ok(g.size1===g.size,'panning the camera keeps the shadow square size (no shimmer): '+g.size+' → '+g.size1+' m');
   ok(g.half===2048,'when the device struggles (auto step-down) the 최고 shadow map halves: '+g.half+'²');

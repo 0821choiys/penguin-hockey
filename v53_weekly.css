@@ -1,0 +1,13 @@
+/* v53: weekly fixes 2026-11-30 */
+/* ⚡ SUDDEN DEATH / 🥅 SHOOTOUT under the scoreboard pulsed with clkP, which animates transform:scale only — that dropped the label's
+   translateX(-50%), so it slid half its width sideways every 0.8 s. Its own pulse keeps it centred. */
+#modeTag.sd{animation-name:mtP}
+@keyframes mtP{50%{transform:translateX(-50%) scale(1.12);text-shadow:0 0 18px #ff6060}}
+/* home: the 🧊 / 오늘의 목표 pair when it would reach under the dock (hmDuoFit) — one row, or hidden */
+.hm-duo.duo-row{flex-direction:row;align-items:stretch;width:min(460px,92vw)}
+.hm-duo.duo-row>#menuRun,.hm-duo.duo-row>#menuGoals{width:auto;flex:1 1 0;min-width:0;column-gap:9px}
+.hm-duo.duo-row>#menuGoals .mg-seg{display:none}
+.hm-duo.duo-off{display:none!important}
+@media (max-width:420px){.hm-duo.duo-row>#menuRun,.hm-duo.duo-row>#menuGoals{column-gap:6px;padding-left:9px;padding-right:6px}
+  .hm-duo.duo-row .mr-t,.hm-duo.duo-row .mg-t{font-size:13.5px;min-width:0}.hm-duo.duo-row .mr-t b,.hm-duo.duo-row .mg-t b{overflow:hidden;text-overflow:ellipsis}
+  .hm-duo.duo-row>#menuGoals .mg-c{font-size:12px}.hm-duo.duo-row>#menuGoals>.ic{display:none}.hm-duo.duo-row>#menuGoals .mg-t,.hm-duo.duo-row>#menuGoals .mg-s{grid-column:1 / 3}}
