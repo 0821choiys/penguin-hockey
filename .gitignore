@@ -1,5 +1,6 @@
 br/node_modules/
-br/shots/
+br/shots/*
+!br/shots/.gitkeep
 __pycache__/
 *.out
 *.log
