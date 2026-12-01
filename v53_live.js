@@ -161,26 +161,62 @@ function renderCup(){const el=$('#cupBody'),ft=$('#cupFoot');if(!el)return;const
   const g=$('#cupGo');if(g)g.onclick=()=>cupGo();
   const l=$('#wkLogin');if(l)l.onclick=()=>{SFX.ui();try{accOpen();}catch(e){}};
   const w=$('#wkClaim');if(w)w.onclick=()=>{if(wkClaim())renderCup();};
-  liveMenu();setInterval(()=>{try{if(G.ui==='sMenu')liveDots();}catch(e){}},3000);}
-// ---------- first-open guides: a short card the first time a menu opens (once each; tap or back closes it) ----------
+  liveMenu();}
+// ---------- first-open guides: a spotlight coach mark on the real buttons, one at a time (owner 2026-12-01: "다른 게임처럼") ----------
+// The screen dims, one control stays lit with a pulsing ring and a pointing hand, the coach penguin explains it in a speech bubble;
+// tap anywhere or 다음 for the next one, 건너뛰기 ends this screen's tips. Each screen's tips play once (save.live.guide).
 const GUIDE={
-  sScout:{e:'🥚',t:'뽑기',l:['포인트로 새 펭귄과 골키퍼를 뽑아요','등급별 확률은 화면에 그대로 적혀 있어요','🐧 펭귄 · 🥅 골키퍼 탭으로 바꿔요']},
-  sSquad:{e:'👕',t:'팀 편성',l:['경기에 나갈 펭귄과 동료를 골라요','내 포지션(공격 · 중앙 · 수비 · 골키퍼)도 여기서 정해요','모자와 트레일로 꾸밀 수 있어요']},
-  sStick:{e:'🏒',t:'스틱 공방',l:['샤프트와 블레이드를 뽑아 스틱을 만들어요','조합마다 능력치와 특수 능력이 달라요','만든 스틱은 내 펭귄(주장)이 들고 나가요']},
-  sKit:{e:'🎽',t:'유니폼',l:['팀 색, 무늬, 마스코트, 엠블럼을 무료로 바꿔요','경기에서 우리 팀이 이 유니폼을 입어요']},
-  sMarket:{e:'🔄',t:'이적시장',l:['포인트로 선수를 영입하고, 필요 없는 선수는 방출해요','영입한 선수는 팀 편성에서 쓸 수 있어요']},
-  sPass:{e:'🐟',t:'생선 패스',l:['경기를 하면 생선이 모여 보상 단계가 올라가요','무료 칸은 누구나 받아요','시즌마다 패스 이름과 보상이 바뀌어요']},
-  sRanked:{e:'🏅',t:'티어 게임',l:['이기면 레이팅이 오르고 지면 내려가요','레이팅이 반영되는 진짜 승부예요']},
-  sRun:{e:'🧊',t:'펭귄 원정',l:['이길 때마다 강화 카드 3장 중 하나를 골라요','목숨이 다 떨어지면 원정이 끝나요','더 멀리 갈수록 보상이 커져요']},
-  sCup:{e:'⭐',t:'이번 주 이벤트',l:['매주 월요일 새 규칙의 컵이 열려요','5단계를 모두 이기면 우승 보너스와 트로피를 받아요','이번 주 점수로 친구와 순위를 겨뤄요']},
-  sFriend:{e:'👥',t:'친구',l:['친구 코드로 친구를 추가해요','하루 한 번 선물을 보내고, 1:1 대전이나 2:2 협동에 초대해요']},
-  sMode:{e:'🏒',t:'경기',l:['모든 경기 모드와 오늘의 목표가 여기 있어요','처음이라면 튜토리얼과 연습 모드부터 해 보세요']}
+  sMenu:[['.hm-quick','여기서 바로 한 판! 처음이라면 빠른 경기부터 해 보세요'],['#hmCup','매주 월요일에 바뀌는 이벤트 컵이에요. 5단계를 모두 이기면 트로피!'],
+    ['.dock5 [data-hub="team"]','팀 편성, 스틱, 유니폼은 여기 내 팀에 모여 있어요'],['.dock5 [data-go="sFriend"]','친구를 추가하고 같이 대전하거나 협동해요'],
+    ['.dock5 [data-go="sScout"]','포인트로 새 펭귄과 골키퍼를 뽑아요'],['.dock5 [data-go="sMode"]','모든 경기 모드와 오늘의 목표는 여기 있어요']],
+  sScout:[['#scTabs','뽑기 · 강화 · 합성 · 도감을 여기서 오가요'],['#scBody .seg','펭귄 뽑기와 골키퍼 뽑기를 바꿔요'],['#scBody .gb-b','매일 무료 뽑기 1회! 등급별 확률은 화면에 그대로 적혀 있어요']],
+  sSquad:[['#sqSize','한 팀이 몇 명인지 정해요'],['#sqPos','내 포지션을 골라요. 골키퍼를 하려면 골키퍼 카드가 있어야 해요'],['#sqBoard','카드를 누른 다음 슬롯을 누르면 그 자리에 배치돼요'],['#sqAuto','고민될 땐 자동 편성!']],
+  sStick:[['#stkTabs','재료를 뽑고, 제작하고, 내 스틱에서 강화해요'],['.stk-part','샤프트와 블레이드를 따로 뽑아요. 조합마다 능력이 달라요'],['#stkBody .gb-b','하루 한 번 무료로 뽑을 수 있어요']],
+  sKit:[['#kit3d','바꾼 유니폼이 여기 바로 보여요'],['#kitTabs','색깔 · 무늬 · 마스코트 · 엠블럼, 전부 무료로 바꿔요']],
+  sMarket:[['#mkTabs','선수를 영입하거나 방출해요'],['#mkCd','이 시간이 지나면 새 매물이 올라와요']],
+  sPass:[['#psTrack','경기를 하면 생선이 모여 칸이 하나씩 열려요. 무료 줄은 누구나 받아요'],['#psBuy','프로 패스는 원하는 사람만 사는 선택 상품이에요']],
+  sRanked:[['#rkBody .btn.primary','매칭을 시작해요. 이기면 레이팅이 오르고 지면 내려가요'],['.ss-mini','이번 시즌이 얼마나 남았는지 보여요']],
+  sRun:[['#runBody','이길 때마다 강화 카드 3장 중 하나를 골라 점점 강해져요'],['#runStart','목숨이 다할 때까지 최대한 멀리 가 보세요!']],
+  sCup:[['.cup-hero','이번 주의 특별 규칙이에요'],['.cup-route','단계를 차례로 이기면 보상! 5단계까지 이기면 우승이에요'],['#cupGo','져도 몇 번이든 다시 도전할 수 있어요']],
+  sFriend:[['.soc-tabs','친구 목록 · 대전과 협동 방 · 랭킹을 여기서 오가요'],['#socMyCode','이 코드를 친구에게 알려 주면 친구 신청을 받을 수 있어요'],['#frHost','방을 만들고 코드를 알려 주면 친구와 바로 한 판!']],
+  sMode:[['#modeGoals','매일 바뀌는 미션이에요. 깨면 보상을 받아요'],['#modeRun','이길수록 강해지는 연속 도전, 펭귄 원정']]
 };
 function guideOn(){if(typeof navigator!=='undefined'&&navigator.webdriver&&!(typeof window!=='undefined'&&window.PH_GUIDE))return false;return !!(save.tut&&(save.tut.done||save.tut.asked));}
-function guideShow(id){const g=GUIDE[id],L=liveS();if(!g||L.guide[id]||!guideOn())return false;L.guide[id]=1;persist();
-  const d=$('#guideDlg');if(!d)return false;
-  d.innerHTML='<div class="gd-card" role="dialog" aria-modal="true"><div class="gd-e">'+g.e+'</div><b class="gd-t">'+g.t+'</b><ul>'+g.l.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="btn primary" id="guideOk">'+__L('알겠어요')+'</button></div>';
-  d.classList.add('on');const ok=$('#guideOk');ok.onclick=()=>{SFX.ui();d.classList.remove('on');};return true;}
+const GDQ={id:'',steps:[],i:0,img:null};
+function gdVis(sel){const e=$(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'?e:null;}
+function gdCoach(){if(GDQ.img!==null)return GDQ.img;GDQ.img='';try{if(typeof p3Shot==='function'){const u=p3Shot(save.type);if(typeof u==='string'&&u.startsWith('data:'))GDQ.img=u;}}catch(e){}return GDQ.img;}
+function guideShow(id){const L=liveS(),g=GUIDE[id];if(!g||L.guide[id]||!guideOn())return false;
+  const d=$('#guideDlg');if(!d||d.classList.contains('on'))return false;
+  const steps=g.filter(s=>gdVis(s[0]));if(!steps.length)return false;
+  L.guide[id]=1;persist();GDQ.id=id;GDQ.steps=steps;GDQ.i=0;d.classList.add('on');d.setAttribute('aria-hidden','false');gdDraw();return true;}
+function gdEnd(){const d=$('#guideDlg');if(d){d.classList.remove('on');d.setAttribute('aria-hidden','true');d.innerHTML='';}GDQ.id='';}
+function gdNext(){SFX.ui();GDQ.i++;if(GDQ.i>=GDQ.steps.length){gdEnd();return;}gdDraw();}
+function gdDraw(){const d=$('#guideDlg'),[sel,txt]=GDQ.steps[GDQ.i],e=gdVis(sel);if(!e){gdNext();return;}
+  e.scrollIntoView({block:'center',inline:'nearest'});
+  const img=gdCoach(),n=GDQ.steps.length,last=GDQ.i===n-1;
+  d.innerHTML='<div class="gd-hole"></div><div class="gd-hand" aria-hidden="true">👆</div>'
+    +'<div class="gd-bub" role="dialog" aria-modal="true"><div class="gd-who">'+(img?'<img alt="" src="'+img+'">':'<i>🐧</i>')+'<b>'+__L('코치 펭')+'</b><span class="gd-n">'+(GDQ.i+1)+' / '+n+'</span></div>'
+    +'<p>'+txt+'</p><div class="gd-foot">'+(last?'':'<button class="gd-skip" id="guideSkip">'+__L('건너뛰기')+'</button>')
+    +'<button class="btn primary" id="guideOk">'+(last?__L('알겠어요!'):__L('다음'))+'</button></div></div>';
+  requestAnimationFrame(()=>gdPlace(e));setTimeout(()=>gdPlace(e),60);setTimeout(()=>gdPlace(e),320);
+  d.onclick=ev=>{if(ev.target.closest('#guideSkip')){SFX.ui();gdEnd();return;}gdNext();};}
+function gdPlace(e){const d=$('#guideDlg');if(!d||!d.classList.contains('on')||!e)return;const r=e.getBoundingClientRect(),W0=innerWidth,H0=innerHeight,pad=6;
+  const h=d.querySelector('.gd-hole'),hand=d.querySelector('.gd-hand'),b=d.querySelector('.gd-bub');if(!h||!b)return;
+  const L0=Math.max(4,r.left-pad),T0=Math.max(4,r.top-pad),R0=Math.min(W0-4,r.right+pad),B0=Math.min(H0-4,r.bottom+pad);
+  Object.assign(h.style,{left:L0+'px',top:T0+'px',width:(R0-L0)+'px',height:(B0-T0)+'px',borderRadius:Math.min(22,parseFloat(getComputedStyle(e).borderTopLeftRadius)||12)+pad+'px'});
+  const bw=Math.min(360,W0-24);b.style.width=bw+'px';const bh=b.offsetHeight;
+  let left=Math.max(12,Math.min(W0-bw-12,(L0+R0)/2-bw/2)),top;const below=H0-B0,above=T0;
+  if(below>=bh+46)top=B0+40;else if(above>=bh+46)top=T0-bh-40;else top=Math.max(12,Math.min(H0-bh-12,(below>above?B0+12:T0-bh-12)));
+  // landscape / tall targets: if the bubble would cover the hole, put it beside
+  if(top<B0&&top+bh>T0){const sp=W0-R0>L0?'r':'l';left=sp==='r'?Math.min(W0-bw-12,R0+16):Math.max(12,L0-bw-16);top=Math.max(12,Math.min(H0-bh-12,(T0+B0)/2-bh/2));}
+  b.style.left=left+'px';b.style.top=top+'px';
+  const up=top>B0-2;hand.classList.toggle('up',!up);
+  hand.style.left=((L0+R0)/2-16)+'px';hand.style.top=(up?B0-6:T0-34)+'px';}
+addEventListener('scroll',()=>{if(GDQ.id&&GDQ.steps[GDQ.i]){const e=gdVis(GDQ.steps[GDQ.i][0]);if(e)gdPlace(e);}},true);
+addEventListener('resize',()=>{if(GDQ.id&&GDQ.steps[GDQ.i]){const e=gdVis(GDQ.steps[GDQ.i][0]);if(e)gdPlace(e);}});
+// the home tour waits until nothing covers the home (tutorial question, attendance, news)
+function gdHomeTry(n){if(!guideOn()||liveS().guide.sMenu||(G.ui&&G.ui!=='sMenu'))return;const q=$('.hm-quick');if(!q)return;const r=q.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+  if(t&&q.contains(t)){guideShow('sMenu');return;}if(n>0)setTimeout(()=>gdHomeTry(n-1),1500);}
 // ---------- hooks ----------
 {const o=goScreen;goScreen=function(id){
   if(id==='sMenu'&&liveHubRet){const k=liveHubRet;liveHubRet='';const r=o.apply(this,arguments);hubOpen(k);liveMenu();return r;}
@@ -188,7 +224,7 @@ function guideShow(id){const g=GUIDE[id],L=liveS();if(!g||L.guide[id]||!guideOn(
   const r=o.apply(this,arguments);
   if(id==='sMenu')liveMenu();if(id==='sCup')renderCup();
   if(id==='sMode'){const a=$('#goalBadge'),b=$('#modeGoalBadge');if(a&&b)b.textContent=a.style.display==='none'?'':(a.textContent||'');}
-  try{guideShow(id);}catch(e){}
+  try{if(id==='sMenu')setTimeout(()=>gdHomeTry(20),700);else setTimeout(()=>{if(G.ui===id)guideShow(id);},380);}catch(e){}
   return r;};}
 {const o=startMatch;startMatch=function(){liveHubRet='';hubClose(true);return o.apply(this,arguments);};}
 {const o=runMatchStart;runMatchStart=function(cfg){o.apply(this,arguments);try{cupMatchStart(cfg);}catch(e){}};}
@@ -196,7 +232,7 @@ function guideShow(id){const g=GUIDE[id],L=liveS();if(!g||L.guide[id]||!guideOn(
 {const o=runFirstDone;runFirstDone=function(){if(o.apply(this,arguments))return true;const c=G.cfg;return !!(c&&c.mode==='cup'&&c.cup&&c.cup.mod==='first3'&&G.mine&&(G.mine.score>=RUN.first||G.mine.opp.score>=RUN.first));};}
 {const o=showResultScreen;showResultScreen=function(){const R=G.result;if(R&&!R.wk){R.wk=1;try{R.wkP=wkAdd(G.cfg,R.win,R.draw);}catch(e){}}return o.apply(this,arguments);};}
 {const o=socStats;socStats=function(){const s=o.apply(this,arguments),k=wkCur();s.w=k.w;s.ws=k.s;s.pw=k.pw;s.ps=k.ps;return s;};}
-{const o=phBack;phBack=function(){try{const d=$('#guideDlg');if(d&&d.classList.contains('on')){d.classList.remove('on');return 'ok';}if(G.ui==='sMenu'&&hubClose())return 'ok';}catch(e){}return o.apply(this,arguments);};}
+{const o=phBack;phBack=function(){try{const d=$('#guideDlg');if(d&&d.classList.contains('on')){gdEnd();return 'ok';}if(G.ui==='sMenu'&&hubClose())return 'ok';}catch(e){}return o.apply(this,arguments);};}
 // ---------- 🎓 tutorial steps added in v53: 교체 · 패스 요청 · 뺏기 ----------
 // the AI mate, the still red skater (it never moves on its own; it only holds the puck in the 뺏기 step)
 function tutMate(){const p=G.player;return p&&G.mine?G.mine.skaters.find(s=>s!==p&&!s.goalie):null;}
@@ -225,4 +261,4 @@ function liveInit(){
   document.querySelectorAll('[data-hub]').forEach(b=>b.addEventListener('click',()=>hubOpen(b.dataset.hub)));
   document.querySelectorAll('.hm-sheet').forEach(sh=>{
     sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.hs-x')){hubClose();return;}const g=e.target.closest('[data-go]');if(g)liveHubRet=sh.id==='hubTeam'?'team':'shop';});});
-  liveMenu();setInterval(()=>{try{if(G.ui==='sMenu')liveDots();}catch(e){}},3000);}
+  liveMenu();setTimeout(()=>gdHomeTry(20),1500);setInterval(()=>{try{if(G.ui==='sMenu')liveDots();}catch(e){}},3000);}

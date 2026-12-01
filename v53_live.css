@@ -71,18 +71,27 @@
 #sCup .soc-rkr b{font-size:14px}
 .wk-claim{width:100%;max-width:440px}
 .wk-rew{width:100%;max-width:440px;font-size:11.5px;line-height:1.45;opacity:.7;text-align:left}
-/* first-open guide */
-#guideDlg{position:fixed;inset:0;z-index:8800;display:none;align-items:center;justify-content:center;background:rgba(3,12,26,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#guideDlg.on{display:flex}
-.gd-card{width:min(88vw,380px);padding:18px 18px 16px;border-radius:20px;text-align:center;color:#eaf6ff;
-  background:linear-gradient(180deg,rgba(14,42,72,.98),rgba(9,28,50,.98));box-shadow:inset 0 0 0 1px rgba(160,212,255,.35),inset 0 0 0 3px rgba(255,255,255,.03),0 16px 40px rgba(0,0,0,.45)}
-.gd-e{font-size:40px;line-height:1}
-.gd-t{display:block;margin:6px 0 8px;font:800 22px/1.2 'Jua','Fredoka',system-ui,sans-serif}
-.gd-card ul{margin:0 0 14px;padding:0;list-style:none;text-align:left;font-size:14.5px;line-height:1.45}
-.gd-card li{position:relative;padding:5px 0 5px 22px;border-top:1px solid rgba(160,212,255,.12)}
-.gd-card li:first-child{border-top:0}
-.gd-card li::before{content:'';position:absolute;left:5px;top:12px;width:8px;height:8px;border-radius:50%;background:#7fd6ff}
-.gd-card .btn{min-width:150px}
+/* first-open guide: spotlight coach marks */
+#guideDlg{position:fixed;inset:0;z-index:8800;display:none;cursor:pointer}
+#guideDlg.on{display:block}
+.gd-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(3,12,26,.74),0 0 0 3px #7fd6ff,0 0 22px 4px rgba(127,214,255,.55);pointer-events:none;animation:gdRing 1.6s ease-in-out infinite}
+@keyframes gdRing{50%{box-shadow:0 0 0 200vmax rgba(3,12,26,.74),0 0 0 5px #a9e6ff,0 0 30px 8px rgba(127,214,255,.7)}}
+.gd-hand{position:fixed;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));animation:gdTap .9s ease-in-out infinite}
+.gd-hand.up{transform:rotate(180deg);animation-name:gdTapUp}
+@keyframes gdTap{50%{transform:translateY(-8px)}}
+@keyframes gdTapUp{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(-8px)}}
+.gd-bub{position:fixed;box-sizing:border-box;padding:12px 14px 12px;border-radius:18px;color:#eaf6ff;text-align:left;cursor:default;
+  background:linear-gradient(180deg,rgba(16,46,78,.98),rgba(10,30,54,.98));box-shadow:inset 0 0 0 1px rgba(160,212,255,.4),inset 0 0 0 3px rgba(255,255,255,.03),0 12px 30px rgba(0,0,0,.45);animation:gdIn .2s ease-out}
+@keyframes gdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gd-who{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.gd-who img,.gd-who i{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 22%;background:radial-gradient(circle at 50% 35%,#2b6aa8,#0c2442);box-shadow:0 0 0 2px #7fd6ff;font-style:normal;font-size:24px;display:grid;place-items:center}
+.gd-who b{font:800 15px/1 'Jua','Fredoka',system-ui,sans-serif;color:#9fdcff}
+.gd-n{margin-left:auto;font-size:12px;font-weight:800;opacity:.65}
+.gd-bub p{margin:0 0 10px;font-size:15px;line-height:1.45}
+.gd-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.gd-skip{background:none;border:0;color:#9fb6cc;font-size:13px;padding:8px 6px;cursor:pointer;text-decoration:underline;margin-right:auto}
+.gd-foot .btn{min-width:96px;padding:9px 16px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.gd-hole,.gd-hand,.gd-bub{animation:none!important;transition:none!important}}
 /* 경기 screen: today's objectives at the top */
 #modeGoals b em{font-style:normal;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;background:#ff5a6e;color:#fff}
 #modeGoals b em:empty{display:none}

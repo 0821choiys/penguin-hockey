@@ -35,8 +35,12 @@ Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static 
 ## Tutorial (11 steps)
 - New after 패스: 펭귄 교체 (Switch → white ring), 패스 요청 (an AI mate holds the puck; Pass = call → it passes), 퍽 뺏기 (a still red skater `tutDummy` holds it).
   The tutorial match has `tutOpp:1` (one red skater that never moves on its own, parked in our corner outside its step). The end card lists 뺏기 / 패스 요청 and how to play goalie.
-- First-open guides (`GUIDE`, `save.live.guide`): 뽑기, 팀 편성, 스틱 공방, 유니폼, 이적시장, 생선 패스, 티어 게임, 원정, 이번 주 이벤트, 친구, 경기 — once each, after the tutorial was answered.
-  Automated browsers skip them unless `window.PH_GUIDE=1`.
+- First-open guides = spotlight coach marks like other mobile games (owner 2026-12-01 evening: "튜토리얼 메뉴 설명을 다른 게임처럼 — 잘 검색하고 반영해"):
+  the screen dims except ONE real control (`.gd-hole`, pulsing ice-blue ring), a bouncing 👆 points at it, 코치 펭 (the player's own penguin portrait from `p3Shot`, 🐧 fallback)
+  explains it in a speech bubble placed below / above / beside so it never covers the lit control; `1 / n`, 다음, 건너뛰기, last = 알겠어요!; tap anywhere = next.
+  One tip at a time (coach-mark guidance: never several at once). `GUIDE[screen] = [[selector, text], …]`; hidden controls are skipped; re-placed on scroll / resize.
+  Home tour (6 tips: 빠른 경기 · 이번 주 이벤트 · 내 팀 · 친구 · 뽑기 · 경기) starts once nothing covers the home (`gdHomeTry`); screens: 뽑기, 팀 편성, 스틱 공방, 유니폼,
+  이적시장, 생선 패스, 티어 게임, 원정, 이벤트, 친구, 경기 — once each, after the tutorial was answered. Automated browsers skip them unless `window.PH_GUIDE=1`.
 
 ## Save (additive)
 `save.live = {cup:{w,st,done,tro}, wk:{w,s,pw,ps,cl}, guide:{sX:1}, lim}` — sanitised in loadSave.
