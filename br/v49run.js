@@ -49,9 +49,8 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   const home=await E(()=>{const m=document.getElementById('menuRun'),g=document.getElementById('menuGoals'),r=m.getBoundingClientRect(),q=g.getBoundingClientRect(),d=document.querySelector('.dock'),sm=document.getElementById('sMenu');const dr=d?d.getBoundingClientRect():null;
     const scroll=Math.max(0,sm.scrollHeight-sm.clientHeight);   // the home scrolls on short windows: what counts is that the card can be scrolled clear of the dock
     return {vis:getComputedStyle(m).display!=='none'&&r.height>0,txt:m.innerText,h:Math.round(r.height),above:r.bottom<=q.top+1||Math.abs(r.top-q.top)<2,row:Math.abs(r.top-q.top)<2,dockGap:dr?Math.round(dr.top-(Math.max(r.bottom,q.bottom)-scroll)):null,scroll};});
-  if(land)ok(!home.vis,'landscape: the home card is hidden like 오늘의 목표 (reached through 모든 경기 모드)');
-  else{ok(home.vis&&home.above&&home.h>=44,'home: 🧊 card under the tiles, '+(home.row?'beside':'above')+' 오늘의 목표, tall enough to tap ('+home.h+' px) “'+home.txt.replace(/\s+/g,' ')+'”');
-    ok(home.dockGap===null||home.dockGap>=0,'home: the card and 오늘의 목표 can be seen clear of the dock (gap '+home.dockGap+' px'+(home.scroll?' after scrolling '+home.scroll+' px':'')+')');}
+  {const t=await E(()=>{const m=document.getElementById('hmRun'),r=m.getBoundingClientRect(),d=document.querySelector('.dock').getBoundingClientRect();return {vis:r.height>0&&getComputedStyle(m).display!=='none',h:Math.round(r.height),gap:Math.round(d.top-r.bottom),txt:m.innerText};});
+   ok(t.vis&&t.h>=44&&t.gap>=0,'home (v53): the 🧊 tile beside 티어 게임, '+t.h+' px tall, clear of the dock ('+t.gap+' px) “'+t.txt.replace(/\s+/g,' ')+'”');}
   await shot('home');
   // 2) 모든 경기 모드 → 펭귄 원정
   await E(()=>window.__PH.goScreen('sMode'));await wait(300);
@@ -130,7 +129,7 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   await shot('over');
   // 8) home card shows the best now (portrait) + Android back from the run screen goes home
   await E(()=>window.__PH.goScreen('sMenu'));await wait(300);
-  if(!land){const t=await E(()=>document.getElementById('menuRun').innerText);ok(/1/.test(t),'home card shows the best record “'+t.replace(/\s+/g,' ')+'”');}
+  {const t=await E(()=>document.getElementById('hmRun').innerText);ok(/1/.test(t),'home tile shows the best record “'+t.replace(/\s+/g,' ')+'”');}
   const back=await E(()=>{const P=window.__PH;P.goScreen('sRun');const bs=[...document.querySelectorAll('#sRun [data-go]')].filter(b=>b.offsetParent);return bs.length?bs[bs.length-1].dataset.go:null;});
   ok(back==='sMenu','back (last visible data-go on the run screen) → home');
   // 9) reload keeps a run in progress

@@ -20,6 +20,9 @@ function playTutorial(maxSec){
       else if(id==='tap'){if(!atPuck)go(pk.x,pk.z,.6);else if(ph===0){input.shoot=true;input.shootPress=true;ph=1;}else if(ph===1){input.shootRel=true;ph=2;}else if(ph>=2&&++ph>40)ph=0;}
       else if(id==='power'){if(ph===0&&!atPuck)go(pk.x,pk.z,.6);else if(ph===0){input.shoot=true;input.shootPress=true;ph=1;hold=0;}else if(ph===1){input.shoot=true;if(++hold>45){input.shoot=false;input.shootRel=true;ph=2;}}else if(++ph>60)ph=0;}
       else if(id==='pass'){if(!atPuck)go(pk.x,pk.z,.6);else if(ph===0){input.pass=true;ph=1;}else if(++ph>60)ph=0;}
+      else if(id==='swap'){if(ph===0){input.swap=true;ph=1;}else if(++ph>40)ph=0;}
+      else if(id==='call'){const m=PH.G.carry;if(m&&m!==p&&m.team===p.team){if(ph===0){input.pass=true;ph=1;}else if(++ph>50)ph=0;}else if(!m)go(pk.x,pk.z,.4);}
+      else if(id==='poke'){const q=G.pengs.find(x=>x.tutDummy);if(q){if(near(p,q.x,q.z)>1.6)go(q.x,q.z,.7);else if(ph===0){input.shoot=true;input.shootPress=true;ph=1;}else if(ph===1){input.shootRel=true;ph=2;}else if(++ph>30)ph=0;}}
       else if(id==='dash'){if(ph===0){input.x=1;input.dash=true;ph=1;}else if(++ph>60)ph=0;}
       else if(id==='special'){if(ph===0){input.special=true;ph=1;}else if(++ph>90)ph=0;}
       else if(id==='goal'){ // walk to puck, then shoot hard toward the far corner (goalie moved aside so the run is deterministic)
@@ -41,7 +44,7 @@ tutStart();for(let i=0;i<5;i++)step(1/60);
 ok(TUT.active&&TUT.i===0&&G.cfg.tutorial&&G.cfg.mode==='practice','tutorial starts at step 1 in a safe practice match');
 ok(save.tut.asked===true,'starting marks the first-run prompt as answered');
 const r=playTutorial(240);
-ok(r.order.join(',')===TUT_STEPS.map(s=>s.id).join(','),'all 8 steps completed in order by real input ('+r.order.join(' → ')+')');
+ok(r.order.join(',')===TUT_STEPS.map(s=>s.id).join(','),'all '+TUT_STEPS.length+' steps completed in order by real input ('+r.order.join(' → ')+')');
 let w=0;while(G.state!=='over'&&w<600){step(1/60);w++;}
 ok(save.tut.done===true,'tutorial marked done');
 ok(save.points-pts0===50,'first completion pays 50P (got '+(save.points-pts0)+')');

@@ -37,16 +37,23 @@ let pass=0,fail=0;const res=[];const ok=(c,m)=>{if(c)pass++;else fail++;res.push
     await settle();return info;};
   const size=(info,label)=>{if(info)ok(info.w>=44&&info.h>=44,label+' touch target '+info.w+'x'+info.h+(info.w>=44&&info.h>=44?'':' (< 44 px)'));};
   // ---------- home ----------
-  const nav=[['sScout','스카우트'],['sSquad','팀 편성'],['sGoals','목표'],['sProfile','프로필'],['sHow','게임 방법'],['sSet','설정']];
+  const nav=[['sMode','경기'],['sScout','뽑기'],['sSet','설정']];   // v53: dock 경기 · 내 팀 · 뽑기 · 상점 · 설정 (내 팀 / 상점 open sheets, checked below)
   const tiles=[['[data-go="sRanked"]','sRanked','티어 게임'],['[data-go="sMarket"]','sMarket','이적시장'],['.hm-cta [data-go="sMode"],#sMenu [data-go="sMode"]','sMode','모든 경기 모드'],
     ['#menuRank','sProfile','구단·순위 칩'],['#menuGoals','sGoals','오늘의 목표']];
   const back=async(scr,label)=>{const sel='#'+scr+' [data-go="sMenu"]';const i=await press(sel,label+' → 돌아가기');size(i,label+' 돌아가기 버튼');ok(await ui()==='sMenu',label+': back button returns to the home screen');};
   for(const [sel,scr,label] of tiles){if(!await E(s=>{const e=document.querySelector(s);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';},sel)){console.log('SKIP '+label+' (hidden in this layout)');continue;}const i=await press(sel,label);if(!i)continue;size(i,label);ok(await ui()===scr,label+' opens '+scr+' (now '+await ui()+')');if(await ui()===scr)await back(scr,label);else await E(()=>{const b=document.createElement('button');b.dataset.go='sMenu';document.body.appendChild(b);b.click();b.remove();});}
   for(const [scr,label] of nav){const i=await press('.dock [data-go="'+scr+'"]','하단 메뉴 '+label);if(!i)continue;size(i,'하단 메뉴 '+label);ok(await ui()===scr,'하단 메뉴 '+label+' opens '+scr+' (now '+await ui()+')');if(await ui()===scr)await back(scr,'하단 메뉴 '+label);}
+  // v53: the 내 팀 / 상점 sheets hold what used to be home tiles; back from a screen opened there returns to the sheet
+  for(const [hub,scr,label] of [['team','sSquad','팀 편성'],['team','sStick','스틱 공방'],['team','sKit','유니폼'],['team','sProfile','구단 프로필'],['shop','sPass','패스'],['shop','sMarket','이적시장']]){
+    const h=await press('.dock [data-hub="'+hub+'"]','하단 메뉴 '+(hub==='team'?'내 팀':'상점'));if(!h)continue;size(h,'하단 메뉴 '+hub);
+    const sh='#hub'+(hub==='team'?'Team':'Shop');ok(await E(s=>document.querySelector(s).classList.contains('on'),sh),hub+' sheet opens');
+    const i=await press(sh+' [data-go="'+scr+'"]',label);if(!i)continue;size(i,label);ok(await ui()===scr,label+' opens '+scr+' (now '+await ui()+')');
+    if(await ui()===scr){await press('#'+scr+' [data-go="sMenu"]',label+' → 돌아가기');ok(await ui()==='sMenu'&&await E(s=>document.querySelector(s).classList.contains('on'),sh),label+': back returns to the home with the sheet open');}
+    await E(()=>window.__PH.hubClose&&window.__PH.hubClose());}
   // keyboard: every home control is reachable with Tab and shows a focus ring; Enter activates
   {const stops=await E(()=>{const out=[];document.activeElement&&document.activeElement.blur();return out;});
     const seen=[];for(let i=0;i<24;i++){await page.keyboard.press('Tab');const f=await E(()=>{const a=document.activeElement;if(!a||a===document.body)return null;const cs=getComputedStyle(a);return {t:(a.innerText||a.id||a.tagName).trim().replace(/\s+/g,' ').slice(0,18),ring:cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0||cs.boxShadow!=='none',home:!!a.closest('#sMenu,#menuRank,#menuGoals')};});if(!f)continue;if(f.home)seen.push(f);}
-    const names=[...new Set(seen.map(f=>f.t))];ok(names.length>=11,'keyboard reaches '+names.length+' home controls with Tab');ok(seen.every(f=>f.ring),'every focused home control shows a visible focus ring');
+    const names=[...new Set(seen.map(f=>f.t))];ok(names.length>=9,'keyboard reaches '+names.length+' home controls with Tab');ok(seen.every(f=>f.ring),'every focused home control shows a visible focus ring');
     await E(()=>document.querySelector('#sMenu [data-go="sMode"]').focus());await page.keyboard.press('Enter');await settle();ok(await ui()==='sMode','Enter on 모든 경기 모드 opens the mode list');
     await E(()=>{const b=document.createElement('button');b.dataset.go='sMenu';document.body.appendChild(b);b.click();b.remove();});await settle();}
   // quick match: starts a match, pause → main menu comes back

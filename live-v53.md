@@ -1,0 +1,41 @@
+# 간단한 홈 · 주간 이벤트 컵 · 주간 친구 순위 · 시즌 한정 · 튜토리얼 확장 (v53, v1.10.0, 2026-12-01)
+
+Owner (2026-12-01): "주기적인 새 콘텐츠 이거하고 튜토리얼을 더 자세하게 하고 메인 화면이 너무 복잡해".
+Picked in the question: home = **큰 버튼 3개** (빠른 경기 · 원정 + 티어 · 이번 주 이벤트, dock 경기 · 내 팀 · 뽑기 · 상점 · 설정);
+tutorial = **조작 더 배우기** + **메뉴 처음 열 때 안내**; new content = **주간 이벤트 컵** + **주간 친구 랭킹** + **시즌 한정 아이템**.
+
+Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static strings. Tests: `v53test.js` (Node, 52), `tuttest.js` (11 steps),
+`br/v53live.js <pc|tall|wide|wideS> <lang>` (30), screenshots `br/live53.js`, `br/homecap52.js`, hats `br/hat53.js`.
+
+## Home
+- Logo, 빠른 경기 (unchanged), then 🧊 펭귄 원정 (`#hmRun`, sub = run state / best) + 🏅 티어 게임 side by side, then ⭐ 이번 주 이벤트 (`#hmCup`: cup, stage, days left; NEW / 🎁 badge).
+- Dock of five (`.dock5`): 🏒 경기 (→ 모든 경기 모드; `#goalBadge` moved here) · 👕 내 팀 · 🥚 뽑기 (스카우트) · 🛍️ 상점 · ⚙️ 설정.
+- 내 팀 / 상점 = sheets inside `#sMenu` (`.hm-sheet`, so the old tiles keep their `#sMenu` look and their badges):
+  내 팀 = 팀 편성 · 스틱 공방 · 유니폼 · 구단 프로필; 상점 = 생선 패스 · 이적시장 · ⏳ 시즌 한정 (`#limBox`). A red dot on the dock when a tile inside has a badge.
+- Back from a screen opened in a sheet returns to the home with that sheet open (`liveHubRet`); Android back closes the sheet first (`phBack` wrapper).
+- 오늘의 목표 = first card of 경기 (`#modeGoals`); 게임 방법 = a row in 설정; 프로필 = 내 팀 + the club chip. `#menuRun`, `#menuGoals`, `#menuStats` stay (hidden) for old code.
+
+## ⭐ Weekly event cup (`LV.cup`, `CUPS`)
+- Weeks start Monday (`weekNow` from the fish-pass epoch 2026-10-26). 9 cups rotate: 눈보라 · 골든 퍽 · 살얼음 · 한밤 · N골 먼저 · 역전 · 스피드 · 철벽 · 저격수 —
+  each is a run twist (`RUN_MOD`), applied by the same code (`runTheirs`, `runGk`, cond, golden timer, first-to-N).
+- 5 stages: difficulty easy · easy · normal · normal · hard, opponents `runOpp([1,3,4,6,8][st])`; rewards 30 · 40 · 50 · 60 · 80 P + 150 P and a 🏆 for the 5th.
+  Retry as often as you like; once won nothing more is paid that week. Paid as the result's extra row (shown = paid).
+
+## 📅 Weekly friend score (`LV.wk`)
+- Win 3 · draw 1 · cup win +2, in quick / tour / run / cup / ranked / friend / trial (not practice / tutorial). Resets Monday; last week kept (`pw`, `ps`).
+- Sent with the friend profile (`users/{uid}.st.w/ws/pw/ps` via `socStats`). The cup screen shows this week's friends; a stale week counts 0.
+- Last week's reward (once): among friends who scored — 1st 300 P (≥ 2 players), 2nd 150 P (≥ 3), 3rd 100 P (≥ 4), otherwise 50 P if you scored. Needs Google sign-in.
+
+## ⏳ Season-limited items
+- One hat + one trail per fish-pass season, in this order: 프로펠러 모자 · 산타 모자 · 실크햇 · 귀마개 · 꽃 화관 · 바이킹 투구 (+ trails 호박빛 · 크리스마스 · 새해 금빛 · 오로라 · 벚꽃 · 깊은 바다).
+  Hat 200 P, trail 150 P, double tap to buy, only during their season; owned forever. In `HATS` / `TRAILS` literals (`lim:1`) so loadSave keeps them;
+  hidden from the squad lists until owned. Models in the `buildHat` wrapper (same head coordinates as the old hats).
+
+## Tutorial (11 steps)
+- New after 패스: 펭귄 교체 (Switch → white ring), 패스 요청 (an AI mate holds the puck; Pass = call → it passes), 퍽 뺏기 (a still red skater `tutDummy` holds it).
+  The tutorial match has `tutOpp:1` (one red skater that never moves on its own, parked in our corner outside its step). The end card lists 뺏기 / 패스 요청 and how to play goalie.
+- First-open guides (`GUIDE`, `save.live.guide`): 뽑기, 팀 편성, 스틱 공방, 유니폼, 이적시장, 생선 패스, 티어 게임, 원정, 이번 주 이벤트, 친구, 경기 — once each, after the tutorial was answered.
+  Automated browsers skip them unless `window.PH_GUIDE=1`.
+
+## Save (additive)
+`save.live = {cup:{w,st,done,tro}, wk:{w,s,pw,ps,cl}, guide:{sX:1}, lim}` — sanitised in loadSave.

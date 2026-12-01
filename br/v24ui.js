@@ -33,9 +33,10 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   const shot=n=>page.screenshot({path:path.join(OUT,mode+'_'+lang+'_'+n+'.jpg'),type:'jpeg',quality:84});
   // ---- home entry ----
   await E(()=>window.__PH.goScreen('sMenu'));await wait(300);
+  await E(()=>window.__PH.hubOpen&&window.__PH.hubOpen('shop'));await wait(300);   // v53: the pass lives in the 상점 sheet
   const home=await E(()=>{const m=document.getElementById('menuPass'),c=document.getElementById('passChip');const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return cs.display!=='none'&&r.width>0&&r.bottom<=innerHeight+1&&r.top>=0;};
     const ov=(a,b)=>{if(!a||!b)return false;const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();return r.width&&q.width&&!(r.right<=q.left||q.right<=r.left||r.bottom<=q.top||q.bottom<=r.top);};
-    const others=[...document.querySelectorAll('#sMenu .hm-b,#menuGoals,#menuRank,.dock,.pts')].filter(e=>getComputedStyle(e).display!=='none');
+    const others=[...document.querySelectorAll(document.querySelector('.hm-sheet.on')?'.hm-sheet.on .hm-b':'#sMenu .hm-b,#menuGoals,#menuRank,.dock,.pts')].filter(e=>getComputedStyle(e).display!=='none');
     const entry=vis(m)?m:vis(c)?c:null;return {row:vis(m),chip:vis(c),txt:entry?entry.textContent:'',overlap:entry?others.filter(o=>o!==entry&&ov(entry,o)).map(o=>o.id||o.className).join(','):''};});
   ok((home.row||home.chip)&&!home.overlap,'home has a Sardine Pass entry ('+(home.row?'row':'chip')+': "'+home.txt+'"), overlaps: '+(home.overlap||'none'));
   await shot('home');

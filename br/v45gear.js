@@ -37,13 +37,14 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
     return {sw:sc.scrollWidth-sc.clientWidth,bad:bad.slice(0,4),txt:sc.innerText};});
   // ---------- home ----------
   await E(()=>{window.__PH.goScreen('sMenu');window.__PH.leagueMenuRefresh();});await wait(900);
+  await E(()=>window.__PH.hubOpen&&window.__PH.hubOpen('team'));await wait(350);   // v53: the two tiles live in the 내 팀 sheet
   const h=await E(()=>{const r=s=>{const e=document.querySelector(s);return e?e.getBoundingClientRect():null;},a=r('#sMenu .hm-stk'),b=r('#sMenu .hm-kit'),vw=innerWidth,vh=innerHeight;
     const ov=(p,q)=>p.left<q.right-1&&p.right>q.left+1&&p.top<q.bottom-1&&p.bottom>q.top+1;
-    const others=[...document.querySelectorAll('#sMenu .hm-cta .btn:not(.hm-stk):not(.hm-kit),#sMenu .logo,#menuGoals,#sMenu .dock,#pts,#menuRank,#coachBar')].map(e=>e.getBoundingClientRect()).filter(q=>q.width>0);
+    const others=[...document.querySelectorAll('#hubTeam .hm-cta .btn:not(.hm-stk):not(.hm-kit),#hubTeam .hs-h')].map(e=>e.getBoundingClientRect()).filter(q=>q.width>0);
     const inside=q=>q&&q.left>=0&&q.top>=0&&q.right<=vw+1&&q.bottom<=vh+1&&q.width>40;
     return {a:!!a,inside:inside(a)&&inside(b),hit:[a,b].filter(Boolean).reduce((n,q)=>n+others.filter(o=>ov(q,o)).length,0)+(a&&b&&ov(a,b)?1:0),
       badge:(document.getElementById('stkBadge')||{}).textContent,t:(document.querySelector('#sMenu .hm-stk')||{}).innerText+' | '+(document.querySelector('#sMenu .hm-kit')||{}).innerText};});
-  ok(h.a&&h.inside&&h.hit===0,'home: the 스틱 공방 and 유니폼 tiles are on screen and cover nothing '+JSON.stringify(h));
+  ok(h.a&&h.inside&&h.hit===0,'내 팀 sheet: the 스틱 공방 and 유니폼 tiles are on screen and cover nothing '+JSON.stringify(h));
   ok(!!h.badge&&!hangul(h.t),'home: the stick tile shows the free-draw badge ('+h.badge+') · '+h.t.replace(/\n/g,' '));
   await shot('home');
   // ---------- stick workshop: draw tab ----------
