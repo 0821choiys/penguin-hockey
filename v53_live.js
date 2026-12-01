@@ -162,60 +162,69 @@ function renderCup(){const el=$('#cupBody'),ft=$('#cupFoot');if(!el)return;const
   const l=$('#wkLogin');if(l)l.onclick=()=>{SFX.ui();try{accOpen();}catch(e){}};
   const w=$('#wkClaim');if(w)w.onclick=()=>{if(wkClaim())renderCup();};
   liveMenu();}
-// ---------- first-open guides: a spotlight coach mark on the real buttons, one at a time (owner 2026-12-01: "다른 게임처럼") ----------
-// The screen dims, one control stays lit with a pulsing ring and a pointing hand, the coach penguin explains it in a speech bubble;
-// tap anywhere or 다음 for the next one, 건너뛰기 ends this screen's tips. Each screen's tips play once (save.live.guide).
+// ---------- first-open guides: spotlight coach marks you DO (owner 2026-12-01: "다른 게임처럼" → "직접 눌러서 하게 해야지") ----------
+// The screen dims except ONE real control (pulsing ring + pointing hand); the coach penguin says what to press. Only the lit control takes taps:
+// pressing it does what it always does (opens the sheet, switches the tab, draws the free pull…) and the next step follows; a tap anywhere else only nudges.
+// 건너뛰기 ends this screen's tips. Steps are [selector, text, condition?]; a step whose control is missing (or whose condition fails) is skipped.
+// Only harmless taps: tabs, sheets, free draws, free colours, starting the screen's own match; nothing that spends points or changes the squad.
 const GUIDE={
-  sMenu:[['.hm-quick','여기서 바로 한 판! 처음이라면 빠른 경기부터 해 보세요'],['#hmCup','매주 월요일에 바뀌는 이벤트 컵이에요. 5단계를 모두 이기면 트로피!'],
-    ['.dock5 [data-hub="team"]','팀 편성, 스틱, 유니폼은 여기 내 팀에 모여 있어요'],['.dock5 [data-go="sFriend"]','친구를 추가하고 같이 대전하거나 협동해요'],
-    ['.dock5 [data-go="sScout"]','포인트로 새 펭귄과 골키퍼를 뽑아요'],['.dock5 [data-go="sMode"]','모든 경기 모드와 오늘의 목표는 여기 있어요']],
-  sScout:[['#scTabs','뽑기 · 강화 · 합성 · 도감을 여기서 오가요'],['#scBody .seg','펭귄 뽑기와 골키퍼 뽑기를 바꿔요'],['#scBody .gb-b','매일 무료 뽑기 1회! 등급별 확률은 화면에 그대로 적혀 있어요']],
-  sSquad:[['#sqSize','한 팀이 몇 명인지 정해요'],['#sqPos','내 포지션을 골라요. 골키퍼를 하려면 골키퍼 카드가 있어야 해요'],['#sqBoard','카드를 누른 다음 슬롯을 누르면 그 자리에 배치돼요'],['#sqAuto','고민될 땐 자동 편성!']],
-  sStick:[['#stkTabs','재료를 뽑고, 제작하고, 내 스틱에서 강화해요'],['.stk-part','샤프트와 블레이드를 따로 뽑아요. 조합마다 능력이 달라요'],['#stkBody .gb-b','하루 한 번 무료로 뽑을 수 있어요']],
-  sKit:[['#kit3d','바꾼 유니폼이 여기 바로 보여요'],['#kitTabs','색깔 · 무늬 · 마스코트 · 엠블럼, 전부 무료로 바꿔요']],
-  sMarket:[['#mkTabs','선수를 영입하거나 방출해요'],['#mkCd','이 시간이 지나면 새 매물이 올라와요']],
-  sPass:[['#psTrack','경기를 하면 생선이 모여 칸이 하나씩 열려요. 무료 줄은 누구나 받아요'],['#psBuy','프로 패스는 원하는 사람만 사는 선택 상품이에요']],
-  sRanked:[['#rkBody .btn.primary','매칭을 시작해요. 이기면 레이팅이 오르고 지면 내려가요'],['.ss-mini','이번 시즌이 얼마나 남았는지 보여요']],
-  sRun:[['#runBody','이길 때마다 강화 카드 3장 중 하나를 골라 점점 강해져요'],['#runStart','목숨이 다할 때까지 최대한 멀리 가 보세요!']],
-  sCup:[['.cup-hero','이번 주의 특별 규칙이에요'],['.cup-route','단계를 차례로 이기면 보상! 5단계까지 이기면 우승이에요'],['#cupGo','져도 몇 번이든 다시 도전할 수 있어요']],
-  sFriend:[['.soc-tabs','친구 목록 · 대전과 협동 방 · 랭킹을 여기서 오가요'],['#socMyCode','이 코드를 친구에게 알려 주면 친구 신청을 받을 수 있어요'],['#frHost','방을 만들고 코드를 알려 주면 친구와 바로 한 판!']],
-  sMode:[['#modeGoals','매일 바뀌는 미션이에요. 깨면 보상을 받아요'],['#modeRun','이길수록 강해지는 연속 도전, 펭귄 원정']]
+  sMenu:[['.dock5 [data-hub="team"]','팀 편성, 스틱, 유니폼은 내 팀에 있어요. 눌러 보세요!'],['#hubTeam .hm-stk','스틱 공방에 가 볼까요? 눌러 보세요!']],
+  sStick:[['.stk-part:not(.on)','스틱은 샤프트와 블레이드 두 부분이에요. 다른 부분을 눌러 보세요'],['#stkBody .gb-b','오늘의 무료 뽑기! 눌러서 재료를 받아 보세요',e=>/🎁/.test(e.textContent)]],
+  sScout:[['#scBody .seg button:not(.on)','펭귄 뽑기와 골키퍼 뽑기를 바꿀 수 있어요. 눌러 보세요'],['#scBody .gb-b','오늘의 무료 뽑기! 눌러서 새 친구를 만나 보세요. 등급별 확률은 화면에 그대로 적혀 있어요',e=>/🎁/.test(e.textContent)]],
+  sSquad:[['#sqPos button.on','지금 내 포지션이에요. 공격 · 중앙 · 수비 · 골키퍼 중에서 고를 수 있어요. 눌러 보세요'],['#sqBoard','카드를 누른 다음 슬롯을 누르면 그 자리에 배치돼요. 눌러 보세요']],
+  sKit:[['#kitTabs button:not(.on)','색깔 말고 무늬 · 마스코트 · 엠블럼도 바꿀 수 있어요 (전부 무료). 눌러 보세요'],['#kit3d','바꾼 유니폼은 여기서 바로 보여요. 눌러 보세요']],
+  sMarket:[['#mkTabs button:not(.on)','영입 말고 방출도 할 수 있어요. 눌러 보세요']],
+  sPass:[['#psTrack','경기를 하면 생선이 모여 칸이 하나씩 열려요. 무료 줄은 누구나 받아요. 눌러 보세요']],
+  sRanked:[['#rkBody .btn.primary','이기면 레이팅이 오르고 지면 내려가요. 눌러서 첫 매칭을 시작해 보세요!']],
+  sRun:[['#runStart','이길 때마다 강화 카드 3장 중 하나를 골라요. 눌러서 원정을 떠나 보세요!']],
+  sCup:[['#cupGo','이번 주의 특별 규칙 컵! 5단계까지 이기면 우승이에요. 눌러서 도전해 보세요']],
+  sFriend:[['.soc-tabs button:not(.on)','친구 목록 · 대전과 협동 방 · 랭킹을 오가요. 눌러 보세요']],
+  sMode:[['#modeGoals','매일 바뀌는 미션이에요. 눌러서 오늘의 목표를 확인해 보세요']]
 };
 function guideOn(){if(typeof navigator!=='undefined'&&navigator.webdriver&&!(typeof window!=='undefined'&&window.PH_GUIDE))return false;return !!(save.tut&&(save.tut.done||save.tut.asked));}
-const GDQ={id:'',steps:[],i:0,img:null};
-function gdVis(sel){const e=$(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'?e:null;}
+const GDQ={id:'',steps:[],i:0,img:null,el:null,busy:false};
+function gdVis(s){const e=[...document.querySelectorAll(s[0])].find(x=>{const r=x.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(x).visibility!=='hidden'&&(!s[2]||s[2](x));});return e||null;}
 function gdCoach(){if(GDQ.img!==null)return GDQ.img;GDQ.img='';try{if(typeof p3Shot==='function'){const u=p3Shot(save.type);if(typeof u==='string'&&u.startsWith('data:'))GDQ.img=u;}}catch(e){}return GDQ.img;}
 function guideShow(id){const L=liveS(),g=GUIDE[id];if(!g||L.guide[id]||!guideOn())return false;
   const d=$('#guideDlg');if(!d||d.classList.contains('on'))return false;
-  const steps=g.filter(s=>gdVis(s[0]));if(!steps.length)return false;
-  L.guide[id]=1;persist();GDQ.id=id;GDQ.steps=steps;GDQ.i=0;d.classList.add('on');d.setAttribute('aria-hidden','false');gdDraw();return true;}
-function gdEnd(){const d=$('#guideDlg');if(d){d.classList.remove('on');d.setAttribute('aria-hidden','true');d.innerHTML='';}GDQ.id='';}
-function gdNext(){SFX.ui();GDQ.i++;if(GDQ.i>=GDQ.steps.length){gdEnd();return;}gdDraw();}
-function gdDraw(){const d=$('#guideDlg'),[sel,txt]=GDQ.steps[GDQ.i],e=gdVis(sel);if(!e){gdNext();return;}
+  if(!g.some(s=>gdVis(s)))return false;
+  L.guide[id]=1;persist();GDQ.id=id;GDQ.steps=g;GDQ.i=-1;d.classList.add('on');d.setAttribute('aria-hidden','false');gdNext(true);return true;}
+function gdEnd(){const d=$('#guideDlg');if(d){d.classList.remove('on');d.setAttribute('aria-hidden','true');d.innerHTML='';}GDQ.id='';GDQ.el=null;}
+function gdNext(first){if(!GDQ.id)return;if(!first)SFX.ui();
+  for(GDQ.i++;GDQ.i<GDQ.steps.length;GDQ.i++){const e=gdVis(GDQ.steps[GDQ.i]);if(e){gdDraw(e);return;}}gdEnd();}
+function gdDraw(e){const d=$('#guideDlg'),txt=GDQ.steps[GDQ.i][1];GDQ.el=e;
   e.scrollIntoView({block:'center',inline:'nearest'});
-  const img=gdCoach(),n=GDQ.steps.length,last=GDQ.i===n-1;
-  d.innerHTML='<div class="gd-hole"></div><div class="gd-hand" aria-hidden="true">👆</div>'
-    +'<div class="gd-bub" role="dialog" aria-modal="true"><div class="gd-who">'+(img?'<img alt="" src="'+img+'">':'<i>🐧</i>')+'<b>'+__L('코치 펭')+'</b><span class="gd-n">'+(GDQ.i+1)+' / '+n+'</span></div>'
-    +'<p>'+txt+'</p><div class="gd-foot">'+(last?'':'<button class="gd-skip" id="guideSkip">'+__L('건너뛰기')+'</button>')
-    +'<button class="btn primary" id="guideOk">'+(last?__L('알겠어요!'):__L('다음'))+'</button></div></div>';
-  requestAnimationFrame(()=>gdPlace(e));setTimeout(()=>gdPlace(e),60);setTimeout(()=>gdPlace(e),320);
-  d.onclick=ev=>{if(ev.target.closest('#guideSkip')){SFX.ui();gdEnd();return;}gdNext();};}
+  const img=gdCoach(),n=GDQ.steps.length;
+  d.innerHTML='<div class="gd-blk"></div><div class="gd-blk"></div><div class="gd-blk"></div><div class="gd-blk"></div><div class="gd-hole"></div><div class="gd-hand" aria-hidden="true">👆</div>'
+    +'<div class="gd-bub" role="dialog" aria-live="polite"><div class="gd-who">'+(img?'<img alt="" src="'+img+'">':'<i>🐧</i>')+'<b>'+__L('코치 펭')+'</b><span class="gd-n">'+(GDQ.i+1)+' / '+n+'</span></div>'
+    +'<p>'+txt+'</p><div class="gd-foot"><span class="gd-tip">👆 '+__L('빛나는 곳을 눌러 보세요')+'</span><button class="gd-skip" id="guideSkip">'+__L('건너뛰기')+'</button></div></div>';
+  d.querySelectorAll('.gd-blk').forEach(b=>b.onclick=ev=>{ev.stopPropagation();gdNudge();});
+  $('#guideSkip').onclick=ev=>{ev.stopPropagation();SFX.ui();gdEnd();};
+  requestAnimationFrame(()=>gdPlace(e));setTimeout(()=>gdPlace(e),60);setTimeout(()=>gdPlace(e),320);}
+function gdNudge(){const d=$('#guideDlg'),b=d&&d.querySelector('.gd-bub');if(!b)return;b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');}
 function gdPlace(e){const d=$('#guideDlg');if(!d||!d.classList.contains('on')||!e)return;const r=e.getBoundingClientRect(),W0=innerWidth,H0=innerHeight,pad=6;
   const h=d.querySelector('.gd-hole'),hand=d.querySelector('.gd-hand'),b=d.querySelector('.gd-bub');if(!h||!b)return;
   const L0=Math.max(4,r.left-pad),T0=Math.max(4,r.top-pad),R0=Math.min(W0-4,r.right+pad),B0=Math.min(H0-4,r.bottom+pad);
   Object.assign(h.style,{left:L0+'px',top:T0+'px',width:(R0-L0)+'px',height:(B0-T0)+'px',borderRadius:Math.min(22,parseFloat(getComputedStyle(e).borderTopLeftRadius)||12)+pad+'px'});
+  // four blockers around the hole: only the lit control can be pressed
+  const bl=d.querySelectorAll('.gd-blk'),box=(el,x,y,w,hh)=>Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,hh)+'px'});
+  box(bl[0],0,0,W0,T0);box(bl[1],0,B0,W0,H0-B0);box(bl[2],0,T0,L0,B0-T0);box(bl[3],R0,T0,W0-R0,B0-T0);
   const bw=Math.min(360,W0-24);b.style.width=bw+'px';const bh=b.offsetHeight;
   let left=Math.max(12,Math.min(W0-bw-12,(L0+R0)/2-bw/2)),top;const below=H0-B0,above=T0;
   if(below>=bh+46)top=B0+40;else if(above>=bh+46)top=T0-bh-40;else top=Math.max(12,Math.min(H0-bh-12,(below>above?B0+12:T0-bh-12)));
-  // landscape / tall targets: if the bubble would cover the hole, put it beside
   if(top<B0&&top+bh>T0){const sp=W0-R0>L0?'r':'l';left=sp==='r'?Math.min(W0-bw-12,R0+16):Math.max(12,L0-bw-16);top=Math.max(12,Math.min(H0-bh-12,(T0+B0)/2-bh/2));}
   b.style.left=left+'px';b.style.top=top+'px';
   const up=top>B0-2;hand.classList.toggle('up',!up);
   hand.style.left=((L0+R0)/2-16)+'px';hand.style.top=(up?B0-6:T0-34)+'px';}
-addEventListener('scroll',()=>{if(GDQ.id&&GDQ.steps[GDQ.i]){const e=gdVis(GDQ.steps[GDQ.i][0]);if(e)gdPlace(e);}},true);
-addEventListener('resize',()=>{if(GDQ.id&&GDQ.steps[GDQ.i]){const e=gdVis(GDQ.steps[GDQ.i][0]);if(e)gdPlace(e);}});
+// the lit control was pressed: let it do its job, then follow it (a new screen brings its own tips)
+document.addEventListener('click',ev=>{if(!GDQ.id||!GDQ.el||GDQ.busy)return;if(!(GDQ.el===ev.target||GDQ.el.contains(ev.target)))return;
+  const id=GDQ.id;GDQ.busy=true;
+  setTimeout(()=>{GDQ.busy=false;if(GDQ.id!==id)return;if(G.ui!==id&&!(id==='sMenu'&&G.ui==='sMenu')){gdEnd();return;}
+    if(G.ui!==id){gdEnd();return;}setTimeout(()=>{if(GDQ.id===id)gdNext();},220);},0);},true);
+addEventListener('scroll',()=>{if(GDQ.id&&GDQ.el&&GDQ.el.isConnected)gdPlace(GDQ.el);},true);
+addEventListener('resize',()=>{if(GDQ.id&&GDQ.el&&GDQ.el.isConnected)gdPlace(GDQ.el);});
 // the home tour waits until nothing covers the home (tutorial question, attendance, news)
-function gdHomeTry(n){if(!guideOn()||liveS().guide.sMenu||(G.ui&&G.ui!=='sMenu'))return;const q=$('.hm-quick');if(!q)return;const r=q.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+function gdHomeTry(n){if(!guideOn()||liveS().guide.sMenu||(G.ui&&G.ui!=='sMenu'))return;const q=$('.dock5 [data-hub="team"]');if(!q)return;const r=q.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
   if(t&&q.contains(t)){guideShow('sMenu');return;}if(n>0)setTimeout(()=>gdHomeTry(n-1),1500);}
 // ---------- hooks ----------
 {const o=goScreen;goScreen=function(id){

@@ -108,7 +108,7 @@ The shipped file is `penguin-hockey-improved.html` (deliver it as `penguin-hocke
   holding the old tiles (스틱 · 유니폼 · 팀 편성 · 프로필 / 패스 · 이적시장 · ⏳ 시즌 한정); back returns to the sheet. 목표 = first card of 경기, 게임 방법 in 설정.
   Weekly event cup (`LV.cup`, 9 run twists rotating by Monday week, 5 stages, rewards shown = paid as the result row), weekly friend score (`LV.wk`, sent in `socStats`,
   last week's place reward once), season-limited hat + trail (`LV.lim`, in the `HATS` / `TRAILS` literals with `lim:1`, buy only in their season).
-  Tutorial 11 steps (+ 교체 · 패스 요청 · 뺏기 with a still red skater `tutDummy`, `tutOpp:1`); first-open guides = spotlight coach marks on the real controls with 코치 펭's bubble, one tip at a time (`GUIDE` = [selector, text] per screen, home tour `gdHomeTry`, once each; automated browsers need `PH_GUIDE=1`).
+  Tutorial 11 steps (+ 교체 · 패스 요청 · 뺏기 with a still red skater `tutDummy`, `tutOpp:1`); first-open guides = spotlight coach marks you press yourself (only the lit real control takes taps, it does its real job, then the next tip; no 다음 button) with 코치 펭's bubble, one tip at a time (`GUIDE` = [selector, text] per screen, home tour `gdHomeTry`, once each; automated browsers need `PH_GUIDE=1`).
   `save.live` additive + sanitised. Tests: `v53test.js`, `tuttest.js`, `br/v53live.js`; browser tests that used the old home tiles open the sheets (`hubOpen`).
 - Landscape must stay comfortable (owner, 2026-11-05): the app is not locked to portrait; check `node v30land.js wide` after UI changes.
 - Keep all features, sound, PC + mobile controls and saves. Save key `penguinHockey.v1`; only add fields, never rename/remove (old saves must load).

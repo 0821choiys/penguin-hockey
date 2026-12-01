@@ -39,20 +39,37 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
     for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i].getBoundingClientRect(),b=els[j].getBoundingClientRect();
       if(els[i].contains(els[j])||els[j].contains(els[i]))continue;const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(ox>2&&oy>2)bad.push('overlap '+(els[i].id||els[i].className).slice(0,20)+' / '+(els[j].id||els[j].className).slice(0,20));}
     return bad;},sel);
-  // ---- the home tour: a spotlight on 빠른 경기, the coach's bubble, step 1 / n (owner 2026-12-01: menu guides like other games) ----
-  {let t0=Date.now();while(Date.now()-t0<6000&&!await E(()=>document.getElementById('guideDlg').classList.contains('on')))await wait(200);
-   await wait(400);const g=await E(()=>{const h=document.querySelector('.gd-hole'),q=document.querySelector('.hm-quick'),b=document.querySelector('.gd-bub');if(!h||!q||!b)return null;
-     const a=h.getBoundingClientRect(),r=q.getBoundingClientRect(),c=b.getBoundingClientRect();
-     return {inside:a.left<=r.left+1&&a.top<=r.top+1&&a.right>=r.right-1&&a.bottom>=r.bottom-1,clear:c.bottom<=a.top+1||c.top>=a.bottom-1||c.right<=a.left+1||c.left>=a.right-1,
-       onScreen:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,n:b.querySelector('.gd-n').textContent,txt:b.querySelector('p').textContent};});
-   ok(g&&g.inside,'home tour: the spotlight sits on 빠른 경기');
+  // ---- the home tour: you press the lit control yourself (owner 2026-12-01: menu guides like other games → "직접 눌러서 하게 해야지") ----
+  {const on=()=>E(()=>document.getElementById('guideDlg').classList.contains('on'));
+   let t0=Date.now();while(Date.now()-t0<6000&&!await on())await wait(200);
+   const lit=sel=>E(sel=>{const h=document.querySelector('.gd-hole'),q=document.querySelector(sel),b=document.querySelector('.gd-bub');if(!h||!q||!b)return null;
+     const a=h.getBoundingClientRect(),r=q.getBoundingClientRect(),c=b.getBoundingClientRect(),cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+     return {inside:a.left<=cl(r.left,4,innerWidth)+1&&a.top<=cl(r.top,4,innerHeight)+1&&a.right>=cl(r.right,0,innerWidth-4)-1&&a.bottom>=cl(r.bottom,0,innerHeight-4)-1,
+       clear:c.bottom<=a.top+1||c.top>=a.bottom-1||c.right<=a.left+1||c.left>=a.right-1,onScreen:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,
+       n:b.querySelector('.gd-n').textContent,txt:b.querySelector('p').textContent,next:!!document.getElementById('guideOk')};},sel);
+   await wait(400);let g=await lit('.dock5 [data-hub="team"]');
+   ok(g&&g.inside,'home tour step 1: the spotlight sits on 내 팀 in the dock');
    ok(g&&g.clear&&g.onScreen,'the coach bubble is on screen and does not cover the lit button');
-   ok(g&&/^1 \/ \d+$/.test(g.n),'step '+(g&&g.n)+' · “'+(g&&g.txt)+'”');
+   ok(g&&!g.next&&/^1 \/ \d+$/.test(g.n),'no 다음 button: you have to press it (“'+(g&&g.txt)+'”)');
    await shot('0_tour');
-   await tap('#guideOk');ok(await E(()=>/^2 \//.test(document.querySelector('.gd-n').textContent)),'다음 → step 2');
-   await tap('#guideSkip');ok(await E(()=>!document.getElementById('guideDlg').classList.contains('on')),'건너뛰기 ends the tour');
-   await E(()=>window.__PH.goScreen('sMode'));await wait(150);await E(()=>window.__PH.goScreen('sMenu'));await wait(2500);
-   ok(await E(()=>!document.getElementById('guideDlg').classList.contains('on')),'the tour does not come back');}
+   const r1=await tap('.hm-quick');
+   ok(r1!==true&&await E(()=>window.__PH.G.ui==='sMenu'&&!window.__PH.G.cfg.mode||window.__PH.G.ui==='sMenu')&&await on()&&await E(()=>/^1 \//.test(document.querySelector('.gd-n').textContent)),'tapping anywhere else does nothing (빠른 경기 is blocked, still step 1)');
+   ok(await tap('.dock5 [data-hub="team"]')===true,'press the lit 내 팀');await wait(400);
+   ok(await E(()=>document.getElementById('hubTeam').classList.contains('on')),'… it really opens the 내 팀 sheet');
+   g=await lit('#hubTeam .hm-stk');ok(g&&g.inside&&/^2 \//.test(g.n),'step 2: the spotlight moves to 스틱 공방 inside the sheet');
+   await shot('0_tour2');
+   ok(await tap('#hubTeam .hm-stk')===true&&await E(()=>window.__PH.G.ui==='sStick'),'press it → 스틱 공방 opens');
+   t0=Date.now();while(Date.now()-t0<3000&&!await E(()=>document.getElementById('guideDlg').classList.contains('on')&&/^1 \//.test((document.querySelector('.gd-n')||{}).textContent||'')))await wait(150);await wait(400);
+   g=await lit('.stk-part:not(.on)');ok(g&&g.inside,'스틱 공방 continues the tips: the other stick part is lit');
+   const part0=await E(()=>document.querySelector('.stk-part.on').textContent);
+   await tap('.stk-part:not(.on)');await wait(500);
+   ok(await E(p=>document.querySelector('.stk-part.on').textContent!==p,part0),'pressing it really switches the part');
+   await shot('3_guide');
+   if(await on()){ok(await tap('#guideSkip')===true,'건너뛰기');}
+   ok(!await on(),'the tips end');
+   await E(()=>window.__PH.goScreen('sMenu'));await wait(2500);
+   ok(await E(()=>!document.getElementById('guideDlg').classList.contains('on')&&!document.querySelector('.hm-sheet.on')||!document.getElementById('guideDlg').classList.contains('on')),'the tour does not come back');
+   await E(()=>window.__PH.hubClose());}
   // ---- home ----
   const home=await E(()=>{const vis=s=>{const e=document.querySelector(s);return !!(e&&e.offsetParent&&e.getBoundingClientRect().width>0);};
     const d=[...document.querySelectorAll('.dock.dock5 button')].map(b=>b.getBoundingClientRect().top);
@@ -70,16 +87,11 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   bad=await layout('#hubTeam');ok(bad.length===0,'sheet layout '+bad.slice(0,4).join(' | '));
   await shot('2_team');
   ok(await tap('#hubTeam .hm-stk')===true&&await E(()=>window.__PH.G.ui==='sStick'),'스틱 공방 from the sheet');
-  {let t0=Date.now();while(Date.now()-t0<3000&&!await E(()=>document.getElementById('guideDlg').classList.contains('on')))await wait(150);}
-  await wait(400);ok(await E(()=>{const h=document.querySelector('.gd-hole');if(!h)return false;const a=h.getBoundingClientRect(),t=document.querySelector('#stkTabs').getBoundingClientRect();return a.left<=Math.max(4,t.left)+1&&a.right>=Math.min(innerWidth-4,t.right)-1&&a.top<=Math.max(4,t.top)+1&&a.bottom>=Math.min(innerHeight-4,t.bottom)-1;}),'first time in 스틱 공방: the spotlight on its tabs '+await E(()=>{const h=document.querySelector('.gd-hole');const a=h?h.getBoundingClientRect():{},t=document.querySelector('#stkTabs').getBoundingClientRect();return JSON.stringify([a.left,a.top,a.right,a.bottom].map(Math.round))+' vs '+JSON.stringify([t.left,t.top,t.right,t.bottom].map(Math.round))+' '+(document.querySelector('.gd-n')||{}).textContent;}));
-  await shot('3_guide');
-  for(let k=0;k<6&&await E(()=>document.getElementById('guideDlg').classList.contains('on'));k++)await tap('#guideOk');
-  ok(await E(()=>!document.getElementById('guideDlg').classList.contains('on')),'다음 … 알겠어요! closes it');
+  ok(await E(()=>!document.getElementById('guideDlg').classList.contains('on')),'tips seen once: no second time');
   await E(()=>window.__PH.phBack());await wait(350);
   ok(await E(()=>window.__PH.G.ui==='sMenu'&&document.getElementById('hubTeam').classList.contains('on')),'back from 스틱 공방 → home with the 내 팀 sheet open again');
   await E(()=>window.__PH.phBack());await wait(250);
   ok(await E(()=>window.__PH.G.ui==='sMenu'&&!document.querySelector('.hm-sheet.on')),'back again closes the sheet');
-  await E(()=>window.__PH.goScreen('sStick'));await wait(250);ok(await E(()=>!document.getElementById('guideDlg').classList.contains('on')),'the guide shows only once');
   await E(()=>window.__PH.goScreen('sMenu'));await wait(250);
   // ---- 상점: limited items ----
   ok(await tap('[data-hub="shop"]')===true&&await E(()=>document.getElementById('hubShop').classList.contains('on')),'상점 sheet');

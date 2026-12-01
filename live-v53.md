@@ -37,9 +37,12 @@ Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static 
   The tutorial match has `tutOpp:1` (one red skater that never moves on its own, parked in our corner outside its step). The end card lists 뺏기 / 패스 요청 and how to play goalie.
 - First-open guides = spotlight coach marks like other mobile games (owner 2026-12-01 evening: "튜토리얼 메뉴 설명을 다른 게임처럼 — 잘 검색하고 반영해"):
   the screen dims except ONE real control (`.gd-hole`, pulsing ice-blue ring), a bouncing 👆 points at it, 코치 펭 (the player's own penguin portrait from `p3Shot`, 🐧 fallback)
-  explains it in a speech bubble placed below / above / beside so it never covers the lit control; `1 / n`, 다음, 건너뛰기, last = 알겠어요!; tap anywhere = next.
+  explains it in a speech bubble placed below / above / beside so it never covers the lit control.
+  Owner the same evening: "직접눌러서 하게 해야지" → there is no 다음 button: four invisible blockers around the hole let ONLY the lit control take taps;
+  pressing it does its real job (opens the 내 팀 sheet, switches a tab, takes the free draw, starts the screen's match) and the next tip follows; a tap elsewhere only shakes the bubble.
+  Steps are [selector, text, condition]; only harmless controls (tabs, sheets, free draws when 🎁 is there, the screen's own start button) — nothing that spends points or changes the squad.
   One tip at a time (coach-mark guidance: never several at once). `GUIDE[screen] = [[selector, text], …]`; hidden controls are skipped; re-placed on scroll / resize.
-  Home tour (6 tips: 빠른 경기 · 이번 주 이벤트 · 내 팀 · 친구 · 뽑기 · 경기) starts once nothing covers the home (`gdHomeTry`); screens: 뽑기, 팀 편성, 스틱 공방, 유니폼,
+  Home tour (press 내 팀 → press 스틱 공방 → 스틱 공방's own tips: press the other part → press today's free draw) starts once nothing covers the home (`gdHomeTry`); screens: 뽑기, 팀 편성, 스틱 공방, 유니폼,
   이적시장, 생선 패스, 티어 게임, 원정, 이벤트, 친구, 경기 — once each, after the tutorial was answered. Automated browsers skip them unless `window.PH_GUIDE=1`.
 
 ## Save (additive)
