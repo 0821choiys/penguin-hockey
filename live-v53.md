@@ -9,7 +9,8 @@ Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static 
 
 ## Home
 - Logo, 빠른 경기 (unchanged), then 🧊 펭귄 원정 (`#hmRun`, sub = run state / best) + 🏅 티어 게임 side by side, then ⭐ 이번 주 이벤트 (`#hmCup`: cup, stage, days left; NEW / 🎁 badge).
-- Dock of five (`.dock5`): 🏒 경기 (→ 모든 경기 모드; `#goalBadge` moved here) · 👕 내 팀 · 🥚 뽑기 (스카우트) · 🛍️ 상점 · ⚙️ 설정.
+- Dock of six (`.dock5`): 🏒 경기 (→ 모든 경기 모드; `#goalBadge` moved here) · 👕 내 팀 · 👥 친구 (owner the same day: "친구는 좀 따로 빼줘"; badge = requests + gifts + invites, `#dotFr`; the 친구 card left 경기 모드, its back goes home) · 🥚 뽑기 (스카우트) · 🛍️ 상점 · ⚙️ 설정.
+- While a sheet is open the points chip drops under it and the sheet header shows the points (`.hs-pts`), so the ✕ is never covered. Landscape: the event row sits under 원정 + 티어, beside 빠른 경기.
 - 내 팀 / 상점 = sheets inside `#sMenu` (`.hm-sheet`, so the old tiles keep their `#sMenu` look and their badges):
   내 팀 = 팀 편성 · 스틱 공방 · 유니폼 · 구단 프로필; 상점 = 생선 패스 · 이적시장 · ⏳ 시즌 한정 (`#limBox`). A red dot on the dock when a tile inside has a badge.
 - Back from a screen opened in a sheet returns to the home with that sheet open (`liveHubRet`); Android back closes the sheet first (`phBack` wrapper).

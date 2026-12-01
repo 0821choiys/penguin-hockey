@@ -45,8 +45,8 @@ const owner=async(method,p,body)=>{const r=await fetch(CFG.dbUrl+'/'+p+'.json?ns
   const A=await open('Ann',mkSave('Ann','king'),'ann-'+T),B=await open('Bo',mkSave('Bo','macaroni'),'bo-'+T),C=await open('Cy',mkSave('Cy','fast'),'cy-'+T);
   const EA=(f,...a)=>A.evaluate(f,...a),EB=(f,...a)=>B.evaluate(f,...a),EC=(f,...a)=>C.evaluate(f,...a);
   // ---- not signed in: the friends tab asks for Google ----
-  await EA(()=>window.__PH.goScreen('sMode'));await wait(300);
-  ok(await tap(A,'#modeFriend')===true,'경기 모드 → 친구 card');await wait(400);
+  await EA(()=>window.__PH.goScreen('sMenu'));await wait(300);
+  ok(await tap(A,'.dock [data-go="sFriend"]')===true,'home → the 친구 button in the dock');await wait(400);
   ok(await EA(()=>window.__PH.G.ui==='sFriend'&&!!document.getElementById('frHost')&&document.querySelectorAll('.soc-tabs button').length===3),'친구 screen: 3 tabs; signed out it opens on the room code (방 만들기) as before');
   ok(await tap(A,'[data-soct="fr"]')===true&&await EA(()=>!!document.getElementById('socLogin')),'친구 tab: a 로그인 button before signing in');
   await shot(A,'0_login');

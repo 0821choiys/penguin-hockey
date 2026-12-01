@@ -12,7 +12,8 @@
 #cupBadge:empty{display:none}
 #cupBadge{font-style:normal;font-size:10.5px;font-weight:900;padding:1px 7px;border-radius:8px;background:#ff5a6e;color:#fff}
 /* dock: one row of five */
-#sMenu .dock.dock5{grid-template-columns:repeat(5,1fr)!important;grid-template-rows:auto!important}
+#sMenu .dock.dock5{grid-template-columns:repeat(6,1fr)!important;grid-template-rows:auto!important}
+#sMenu .dock.dock5 button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #sMenu .dock.dock5 button{position:relative}
 .dk-dot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ff5a6e;box-shadow:0 0 0 2px rgba(8,22,40,.9);display:none}
 .dk-dot.on{display:block}
@@ -87,7 +88,8 @@
 #modeGoals b em:empty{display:none}
 /* landscape phones: the home stays on one screen */
 @media (max-height:520px){
-  #sMenu .hm-cta .btn.hm-cup{grid-column:1/-1;min-height:44px}
+  #sMenu .hm-cta .btn.hm-cup{grid-column:2/-1;grid-row:2;min-height:44px;align-self:end}
+  #sMenu .hm-cta .btn.hm-quick{grid-row:1/3}
   #sMenu .hm-cup .tx small{display:inline;margin-left:8px}
   #sMenu .hm-cup .tx{display:flex;align-items:baseline;gap:4px;min-width:0}
   .hs-card{max-height:calc(100% - 12px);margin-bottom:6px;width:min(96vw,760px)}
@@ -100,3 +102,12 @@
   #sMenu .dock.dock5 .dk-dot{left:10px;right:auto;top:8px}
 }
 .wk-login .btn{flex:0 0 auto;white-space:nowrap}
+.dk-dot.dk-n{width:auto;min-width:16px;height:16px;top:3px;padding:0 4px;box-sizing:border-box;border-radius:8px;font:900 10.5px/16px system-ui,sans-serif;color:#fff;text-align:center;font-style:normal}
+@media (max-height:520px){#sMenu .dock.dock5 .dk-dot.dk-n{left:6px;top:4px}}
+@media (max-height:380px){
+  #sMenu .hm-cta .btn.hm-cup{min-height:36px!important;padding-top:3px!important;padding-bottom:3px!important}
+  #sMenu .hm-cup .ic{font-size:18px}
+}
+body.hub-open .pts{z-index:19}
+.hs-h{gap:8px}.hs-h b{flex:1 1 auto}
+.hs-pts{flex:0 0 auto;font:800 15px/1 'Fredoka','Jua',system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(160,212,255,.3);color:#eaf6ff}

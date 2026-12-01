@@ -46,7 +46,7 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
       dock:d.length,row:d.length&&Math.max(...d)-Math.min(...d)<4,sub:document.getElementById('cupSub').textContent};});
   ok(home.quick&&home.run&&home.rk&&home.cup,'home: 빠른 경기 · 원정 · 티어 · 이번 주 이벤트 visible');
   ok(home.old.length===0,'the old tiles are off the home screen ('+home.old.join(',')+')');
-  ok(home.dock===5&&home.row,'dock: 5 buttons in one row');
+  ok(home.dock===6&&home.row,'dock: 6 buttons in one row (친구 has its own)');
   ok(/\d/.test(home.sub),'event card: '+home.sub);
   let bad=await layout('#sMenu');ok(bad.length===0,'home layout: nothing overlaps or spills '+bad.slice(0,4).join(' | '));
   await shot('1_home');
@@ -68,6 +68,7 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   // ---- 상점: limited items ----
   ok(await tap('[data-hub="shop"]')===true&&await E(()=>document.getElementById('hubShop').classList.contains('on')),'상점 sheet');
   const lim=await E(()=>{const P=window.__PH,c=P.limCur(),b=document.querySelector('[data-lim="hats:'+c.h+'"]');return {h:c.h,cost:P.HATS[c.h].cost,txt:b?b.textContent:'',pts:P.save.points};});
+  ok(await E(()=>{const x=document.querySelector('#hubShop .hs-x').getBoundingClientRect(),t=document.elementFromPoint(x.left+x.width/2,x.top+x.height/2);return !!(t&&t.closest('.hs-x'));}),'the sheet’s ✕ is not covered (points chip moves into the sheet)');
   ok(lim.txt.includes(String(lim.cost)),'limited hat '+lim.h+' shows its price '+lim.cost+'P ('+lim.txt+')');
   bad=await layout('#hubShop');ok(bad.length===0,'shop layout '+bad.slice(0,4).join(' | '));
   await shot('4_shop');
@@ -75,9 +76,10 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   await tap('[data-lim="hats:'+lim.h+'"]');
   const after=await E(h=>({own:window.__PH.save.hats.includes(h),hat:window.__PH.save.hat,pts:window.__PH.save.points}),lim.h);
   ok(after.own&&after.hat===lim.h&&after.pts===lim.pts-lim.cost,'second tap buys + wears it: '+lim.pts+' → '+after.pts+'P');
-  await E(()=>window.__PH.hubClose());
+  await E(()=>window.__PH.hubClose());await wait(1800);   // let the purchase toast fade
   // ---- ⭐ the event cup: a real match, the result row = paid ----
-  ok(await tap('#hmCup')===true&&await E(()=>window.__PH.G.ui==='sCup'),'이번 주 이벤트 → the cup screen');
+  {const r=await tap('#hmCup');const who=await E(()=>{const e=document.querySelector('#hmCup').getBoundingClientRect();const t=document.elementFromPoint(e.left+e.width/2,e.top+e.height/2);return (t?(t.id||t.className||t.tagName):'none')+' '+Math.round(e.top)+'-'+Math.round(e.bottom)+' ui '+window.__PH.G.ui;});
+   ok(r===true&&await E(()=>window.__PH.G.ui==='sCup'),'이번 주 이벤트 → the cup screen ('+r+' · '+who+')');}
   await E(()=>{const b=document.getElementById('guideOk');b&&b.click();});await wait(200);
   const cs=await E(()=>{const P=window.__PH,L=P.LV;return {nodes:document.querySelectorAll('.cr-n').length,txt:[...document.querySelectorAll('.cr-n small')].map(e=>e.textContent).join(','),want:L.cup.pay.map((p,i)=>'+'+(p+(i===4?L.cup.clear:0))).join(','),go:!!document.getElementById('cupGo')};});
   ok(cs.nodes===5&&cs.txt===cs.want,'5 stages, rewards on screen = code ('+cs.txt+')');
@@ -97,6 +99,12 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   await E(()=>window.__PH.goScreen('sMenu'));await wait(300);await tap('.dock5 [data-go="sMode"]');
   await E(()=>{const b=document.getElementById('guideOk');b&&b.click();});await wait(200);
   ok(await E(()=>window.__PH.G.ui==='sMode'&&!!document.querySelector('#modeGoals')&&document.querySelector('.modes .mode')===document.querySelector('#modeGoals')),'경기: 오늘의 목표 is the first card');
+  // ---- 친구 has its own dock button (owner 2026-12-01), not in 경기 모드 ----
+  ok(await E(()=>!document.querySelector('#sMode #modeFriend')),'친구 is no longer a card in 경기');
+  await E(()=>window.__PH.goScreen('sMenu'));await wait(250);
+  ok(await tap('.dock5 [data-go="sFriend"]')===true&&await E(()=>window.__PH.G.ui==='sFriend'),'the 친구 dock button opens 친구');
+  await E(()=>{const b=document.getElementById('guideOk');b&&b.click();});await wait(150);
+  await E(()=>window.__PH.phBack());await wait(300);ok(await E(()=>window.__PH.G.ui==='sMenu'),'back → home');
   // ---- translation: no Hangul left on these screens ----
   if(lang!=='ko'){const han=await E(()=>{const t=[...document.querySelectorAll('#sMenu .home, .dock5, .hm-sheet, #sCup, #modeGoals')].map(e=>e.innerText).join(' ');const m=t.match(/[가-힣]+/g)||[];return m.filter(x=>x!=='Ann').slice(0,6);});
     ok(han.length===0,'no Korean left in '+lang+' ('+han.join(',')+')');}

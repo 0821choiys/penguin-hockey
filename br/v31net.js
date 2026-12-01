@@ -37,8 +37,8 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   await EA(()=>{window.__PH.save.kit={on:1,c1:'#18a058',c2:'#ffffff',pat:'hoops',crest:'circle',mas:'orca'};});
   await EB(()=>{window.__PH.save.kit={on:1,c1:'#8a4dff',c2:'#ffd24a',pat:'sash',crest:'shield',mas:'fox'};});
   // ---- lobby: 경기 모드 → 친구 대전 → 방 만들기 ----
-  await EA(()=>window.__PH.goScreen('sMode'));await wait(300);
-  ok(await tap(A,'#modeFriend'),'경기 모드 has a 친구 대전 card');await wait(400);
+  await EA(()=>window.__PH.goScreen('sMenu'));await wait(300);
+  ok(await tap(A,'.dock [data-go="sFriend"]'),'home: the 친구 button in the dock (v53)');await wait(400);
   ok(await EA(()=>window.__PH.G.ui==='sFriend'&&!!document.getElementById('frHost')),'친구 대전 screen with 방 만들기 (server configured)');
   await tap(A,'#frHost');
   ok(await until(A,()=>window.__PH.NET.st==='wait'&&/^[A-Z2-9]{6}$/.test((document.getElementById('frCodeShow')||{}).textContent||''),15000),'host: a 6-letter code is shown');

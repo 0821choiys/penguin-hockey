@@ -73,7 +73,7 @@ function limBuy(list,k,btn){const T0=list==='hats'?HATS:TRAILS,cost=T0[k].cost;
     if(limArm!==k){limArm=k;flashMsg(fmtL('{p}P를 사용해 구매할까요? 한 번 더 누르면 구매해요 (보유 {h}P)',{p:cost,h:save.points}));if(btn){btn.classList.add('arm');btn.textContent=__L('한 번 더 눌러 구매');}SFX.ui();return false;}
     limArm='';save.points-=cost;save[list].push(k);SFX.win();hypeToast('✨ '+fmtL('「{n}」을 얻었어요!',{n:T0[k].name}));
   }
-  if(list==='hats')save.hat=k;else save.trail=k;persist();$('#ptsN').textContent=save.points;limRender();return true;}
+  if(list==='hats')save.hat=k;else save.trail=k;persist();$('#ptsN').textContent=save.points;document.querySelectorAll('.hs-pts').forEach(e=>e.textContent='⭐ '+save.points+' P');limRender();return true;}
 function limRender(){const el=$('#limBox');if(!el)return;const c=limCur(),left=seasonLeft(seasonNow());liveS().lim=seasonNow();
   const item=(list,k,ico)=>{const T0=list==='hats'?HATS:TRAILS,t=T0[k],own=save[list].includes(k),on=(list==='hats'?save.hat:save.trail)===k;
     const col=list==='trails'&&t.col?'rgb('+t.col.map(v=>Math.round(v*255)).join(',')+')':'';
@@ -116,9 +116,9 @@ function limRender(){const el=$('#limBox');if(!el)return;const c=limCur(),left=s
   return g;};}
 // ---------- the home: 3 big buttons, a dock with 5, two sheets (내 팀 · 상점) that hold what used to be tiles ----------
 let liveHub='',liveHubRet='';
-function hubOpen(k){const el=$('#hub'+(k==='team'?'Team':'Shop'));if(!el)return;hubClose(true);liveHub=k;el.classList.add('on');el.setAttribute('aria-hidden','false');
+function hubOpen(k){const el=$('#hub'+(k==='team'?'Team':'Shop'));if(!el)return;hubClose(true);liveHub=k;el.classList.add('on');el.setAttribute('aria-hidden','false');document.body.classList.add('hub-open');const hp=el.querySelector('.hs-pts');if(hp)hp.textContent='⭐ '+save.points+' P';
   if(k==='shop')limRender();try{hypeMenuRefresh();}catch(e){}liveDots();SFX.ui();}
-function hubClose(quiet){document.querySelectorAll('.hm-sheet.on').forEach(e=>{e.classList.remove('on');e.setAttribute('aria-hidden','true');});const was=liveHub;liveHub='';if(was&&!quiet)SFX.ui();return !!was;}
+function hubClose(quiet){document.querySelectorAll('.hm-sheet.on').forEach(e=>{e.classList.remove('on');e.setAttribute('aria-hidden','true');});document.body.classList.remove('hub-open');const was=liveHub;liveHub='';if(was&&!quiet)SFX.ui();return !!was;}
 function liveMenu(){
   const c=cupCur(),C=cupDef(c.w),cs=$('#cupSub');
   if(cs)cs.textContent=C.e+' '+cupName(C)+' · '+(c.done?__L('🏆 우승!'):fmtL('{s}/5단계',{s:c.st-1}))+' · '+fmtL('{d}일 남음',{d:weekLeft()});
@@ -131,7 +131,8 @@ function liveDots(){
   const has=s=>{const e=$(s);return !!(e&&e.offsetParent!==undefined&&(e.textContent||'').trim());};
   const t=$('#dotTeam'),s=$('#dotShop');
   if(t)t.classList.toggle('on',has('#stkBadge')||has('#kitBadge'));
-  if(s)s.classList.toggle('on',has('#psBadge')||has('#mkBadge')||liveS().lim!==seasonNow());}
+  if(s)s.classList.toggle('on',has('#psBadge')||has('#mkBadge')||liveS().lim!==seasonNow());
+  const f=$('#dotFr');if(f){let n=0;try{if(typeof socOn==='function'&&socOn()&&SOC.code)n=Object.keys(SOC.inbox.req||{}).length+socGiftsWaiting().length+(SOC.inbox.inv?Object.keys(SOC.inbox.inv).length:0);}catch(e){}f.textContent=n?String(Math.min(n,9)):'';f.classList.toggle('on',n>0);}}
 // ---------- ⭐ the event screen ----------
 function cupRoute(c){let h='<div class="cup-route">';
   for(let i=1;i<=5;i++){const cls=c.done||i<c.st?'done':i===c.st?'cur':'lock';
@@ -160,7 +161,7 @@ function renderCup(){const el=$('#cupBody'),ft=$('#cupFoot');if(!el)return;const
   const g=$('#cupGo');if(g)g.onclick=()=>cupGo();
   const l=$('#wkLogin');if(l)l.onclick=()=>{SFX.ui();try{accOpen();}catch(e){}};
   const w=$('#wkClaim');if(w)w.onclick=()=>{if(wkClaim())renderCup();};
-  liveMenu();}
+  liveMenu();setInterval(()=>{try{if(G.ui==='sMenu')liveDots();}catch(e){}},3000);}
 // ---------- first-open guides: a short card the first time a menu opens (once each; tap or back closes it) ----------
 const GUIDE={
   sScout:{e:'🥚',t:'뽑기',l:['포인트로 새 펭귄과 골키퍼를 뽑아요','등급별 확률은 화면에 그대로 적혀 있어요','🐧 펭귄 · 🥅 골키퍼 탭으로 바꿔요']},
@@ -224,4 +225,4 @@ function liveInit(){
   document.querySelectorAll('[data-hub]').forEach(b=>b.addEventListener('click',()=>hubOpen(b.dataset.hub)));
   document.querySelectorAll('.hm-sheet').forEach(sh=>{
     sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.hs-x')){hubClose();return;}const g=e.target.closest('[data-go]');if(g)liveHubRet=sh.id==='hubTeam'?'team':'shop';});});
-  liveMenu();}
+  liveMenu();setInterval(()=>{try{if(G.ui==='sMenu')liveDots();}catch(e){}},3000);}

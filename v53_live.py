@@ -22,7 +22,7 @@ R('<button class="btn rkbtn hm-b hm-tile" data-go="sRanked">',
 _hd = s.find('<div class="hm-duo">'); assert _hd > 0 and s.count('<div class="hm-duo">') == 1
 _hk = s.rfind('</div>', 0, _hd); assert _hk > s.find('<div class="hm-cta">')
 s = s[:_hk] + '  <button class="btn hm-cup hm-b hm-row" id="hmCup" data-go="sCup"><i class="ic">⭐</i><span class="tx"><b>이번 주 이벤트<em id="cupBadge"></em></b><small id="cupSub"></small></span>' + _CHEV + '</button>\n    ' + s[_hk:]
-# the dock: 경기 · 내 팀 · 뽑기 · 상점 · 설정 (목표 → 경기 screen, 프로필 → 내 팀 + the club chip, 게임 방법 → 설정)
+# the dock: 경기 · 내 팀 · 친구 · 뽑기 · 상점 · 설정 (owner 2026-12-01: "친구는 좀 따로 빼줘" → 친구 has its own button, out of 경기 모드) (목표 → 경기 screen, 프로필 → 내 팀 + the club chip, 게임 방법 → 설정)
 _di = s.find('<nav class="dock" aria-label="메뉴">'); _dj = s.find('</nav>', _di) + len('</nav>'); assert _di > 0 and _dj > _di
 _old_dock = s[_di:_dj]
 def _ico53(go):
@@ -30,20 +30,22 @@ def _ico53(go):
     return _old_dock[a:b]
 _SHIRT = _ico53('sSquad'); _EGG = _ico53('sScout'); _GEAR = _ico53('sSet'); _PROF = _ico53('sProfile')
 _STICK = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3 11.6 15.2H5.6a1.6 1.6 0 0 0 0 3.2h7.6L19.8 4.6"/><ellipse cx="17.2" cy="19" rx="3.2" ry="1.4"/></svg></i>'
+_PEOPLE = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.6" cy="9.4" r="2.6"/><path d="M15.4 14.3c2.6-.4 4.6 1.2 5.1 4.2"/></svg></i>'
 _BAG = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.2h14l-1.1 12.3H6.1z"/><path d="M9 8.2V6.6a3 3 0 0 1 6 0v1.6"/></svg></i>'
 s = s[:_di] + ('<nav class="dock dock5" aria-label="메뉴">\n'
   '    <button data-go="sMode">' + _STICK + '<span>경기</span><b id="goalBadge"></b></button>\n'
   '    <button data-hub="team" aria-haspopup="dialog">' + _SHIRT + '<span>내 팀</span><b class="dk-dot" id="dotTeam"></b></button>\n'
+  '    <button data-go="sFriend">' + _PEOPLE + '<span>친구</span><b class="dk-dot dk-n" id="dotFr"></b></button>\n'
   '    <button data-go="sScout">' + _EGG + '<span>뽑기</span></button>\n'
   '    <button data-hub="shop" aria-haspopup="dialog">' + _BAG + '<span>상점</span><b class="dk-dot" id="dotShop"></b></button>\n'
   '    <button data-go="sSet">' + _GEAR + '<span>설정</span></button>\n'
   '  </nav>\n'
-  '  <div class="hm-sheet" id="hubTeam" aria-hidden="true"><div class="hs-card" role="dialog" aria-label="내 팀"><div class="hs-h"><b>👕 내 팀</b><button class="hs-x" aria-label="닫기">✕</button></div><div class="hm-cta">\n'
+  '  <div class="hm-sheet" id="hubTeam" aria-hidden="true"><div class="hs-card" role="dialog" aria-label="내 팀"><div class="hs-h"><b>👕 내 팀</b><span class="hs-pts"></span><button class="hs-x" aria-label="닫기">✕</button></div><div class="hm-cta">\n'
   '      <button class="btn hm-sq hm-b hm-tile" data-go="sSquad">' + _SHIRT.replace('<i>', '<i class="ic">') + '<span class="tx"><b>팀 편성</b><small>펭귄 · 포지션 · 꾸미기</small></span></button>\n'
   '      ' + _STK + '\n      ' + _KIT + '\n'
   '      <button class="btn hm-prof hm-b hm-tile" data-go="sProfile">' + _PROF.replace('<i>', '<i class="ic">') + '<span class="tx"><b>구단 프로필</b><small>기록 · 순위</small></span></button>\n'
   '    </div></div></div>\n'
-  '  <div class="hm-sheet" id="hubShop" aria-hidden="true"><div class="hs-card" role="dialog" aria-label="상점"><div class="hs-h"><b>🛍️ 상점</b><button class="hs-x" aria-label="닫기">✕</button></div><div class="hm-cta">\n'
+  '  <div class="hm-sheet" id="hubShop" aria-hidden="true"><div class="hs-card" role="dialog" aria-label="상점"><div class="hs-h"><b>🛍️ 상점</b><span class="hs-pts"></span><button class="hs-x" aria-label="닫기">✕</button></div><div class="hm-cta">\n'
   '      ' + _PS + '\n      ' + _MK + '\n'
   '    </div><div class="lim-box" id="limBox"></div></div></div>') + s[_dj:]
 # ---- ⭐ the event screen, the guide card, 목표 on top of 경기, 게임 방법 in 설정 ----
@@ -92,3 +94,6 @@ R("['선수 교체','교체 버튼']]", "['선수 교체','교체 버튼'],['뺏
 R("['선수 교체','F · 일시정지 P']];", "['선수 교체','F · 일시정지 P'],['뺏기','상대가 퍽을 가졌을 때 Space'],['패스 요청','동료가 퍽을 가졌을 때 E']];")
 R("<br>메인 메뉴의 🎯 목표에서 오늘의 미션도 확인해 보세요!</div>';",
   "<br>아래 🏒 경기 탭의 🎯 오늘의 목표에서 오늘의 미션도 확인해 보세요!<br>🥅 골키퍼도 할 수 있어요: 뽑기에서 골키퍼를 얻고 팀 편성 → 내 포지션에서 골키퍼를 고르세요.</div>';")
+# 친구 leaves the 경기 모드 list (it has its own dock button)
+R('\n      <div class="mode" data-go="sFriend" id="modeFriend"><i>👥</i><b>친구</b><span>친구 추가 · 대전 · 협동</span></div>', '')
+R('<button class="btn small" data-go="sMode" id="frBack">', '<button class="btn small" data-go="sMenu" id="frBack">')

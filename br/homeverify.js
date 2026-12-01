@@ -37,7 +37,7 @@ let pass=0,fail=0;const res=[];const ok=(c,m)=>{if(c)pass++;else fail++;res.push
     await settle();return info;};
   const size=(info,label)=>{if(info)ok(info.w>=44&&info.h>=44,label+' touch target '+info.w+'x'+info.h+(info.w>=44&&info.h>=44?'':' (< 44 px)'));};
   // ---------- home ----------
-  const nav=[['sMode','경기'],['sScout','뽑기'],['sSet','설정']];   // v53: dock 경기 · 내 팀 · 뽑기 · 상점 · 설정 (내 팀 / 상점 open sheets, checked below)
+  const nav=[['sMode','경기'],['sFriend','친구'],['sScout','뽑기'],['sSet','설정']];   // v53: dock 경기 · 내 팀 · 뽑기 · 상점 · 설정 (내 팀 / 상점 open sheets, checked below)
   const tiles=[['[data-go="sRanked"]','sRanked','티어 게임'],['[data-go="sMarket"]','sMarket','이적시장'],['.hm-cta [data-go="sMode"],#sMenu [data-go="sMode"]','sMode','모든 경기 모드'],
     ['#menuRank','sProfile','구단·순위 칩'],['#menuGoals','sGoals','오늘의 목표']];
   const back=async(scr,label)=>{const sel='#'+scr+' [data-go="sMenu"]';const i=await press(sel,label+' → 돌아가기');size(i,label+' 돌아가기 버튼');ok(await ui()==='sMenu',label+': back button returns to the home screen');};

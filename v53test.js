@@ -61,7 +61,7 @@ save.points=10;const tr=cur.t;PH.limBuy('trails',tr);ok(!PH.limBuy('trails',tr)&
 for(const h of LV.lim){let g=null;try{g=PH.buildHat(h,0x2f7bff);}catch(e){}ok(g&&g.children.length>0,'hat '+h+' builds ('+(g?g.children.length:0)+' parts)');}
 // ---- home ----
 {const html=require('fs').readFileSync(__dirname+'/penguin-hockey-improved.html','utf8'),i=html.indexOf('<nav class="dock dock5"'),dock=html.slice(i,html.indexOf('</nav>',i));
- ok(html.includes('id="hmCup"')&&html.includes('id="hmRun"')&&(dock.match(/<button /g)||[]).length===5&&html.includes('id="hubTeam"')&&html.includes('id="hubShop"'),'home: event card, run tile, a dock of 5, two sheets');
+ ok(html.includes('id="hmCup"')&&html.includes('id="hmRun"')&&(dock.match(/<button /g)||[]).length===6&&dock.includes('data-go="sFriend"')&&!html.includes('id="modeFriend"')&&html.includes('id="hubTeam"')&&html.includes('id="hubShop"'),'home: event card, run tile, a dock of 6 with 친구, two sheets; 친구 left 경기 모드');
  const hub=html.slice(html.indexOf('id="hubTeam"'),html.indexOf('id="limBox"'));ok(['data-go="sSquad"','data-go="sStick"','data-go="sKit"','data-go="sProfile"','data-go="sPass"','data-go="sMarket"'].every(x=>hub.includes(x)),'every old home tile is still one tap away inside 내 팀 / 상점');
  ok(html.includes('id="modeGoals"')&&html.includes('data-go="sHow"'),'목표 sits on top of 경기, 게임 방법 in 설정');}
 // ---- save ----

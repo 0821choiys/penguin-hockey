@@ -104,7 +104,7 @@ The shipped file is `penguin-hockey-improved.html` (deliver it as `penguin-hocke
   `save.social` additive + sanitised. Server: `users/`, `codes/`, `inbox/{uid}/{fr,req,inv,gift}` (rules in `firebase/database.rules.json` — deploy them);
   account deletion wipes it (`socWipe`). Tests: `v52test.js`, `br/v52social.js` (emulators).
 - Home / weekly content / tutorial (owner, 2026-12-01; v53, `live-v53.md`): "주기적인 새 콘텐츠 · 튜토리얼을 더 자세하게 · 메인 화면이 너무 복잡해".
-  Home = logo, 빠른 경기 (unchanged), 🧊 원정 + 🏅 티어 tiles, ⭐ 이번 주 이벤트 row; dock of 5 (경기 · 내 팀 · 뽑기 · 상점 · 설정); 내 팀 / 상점 are sheets inside `#sMenu`
+  Home = logo, 빠른 경기 (unchanged), 🧊 원정 + 🏅 티어 tiles, ⭐ 이번 주 이벤트 row; dock of 6 (경기 · 내 팀 · 친구 · 뽑기 · 상점 · 설정; 친구 got its own button on 2026-12-01 — "친구는 좀 따로 빼줘" — and left the 경기 list); 내 팀 / 상점 are sheets inside `#sMenu`
   holding the old tiles (스틱 · 유니폼 · 팀 편성 · 프로필 / 패스 · 이적시장 · ⏳ 시즌 한정); back returns to the sheet. 목표 = first card of 경기, 게임 방법 in 설정.
   Weekly event cup (`LV.cup`, 9 run twists rotating by Monday week, 5 stages, rewards shown = paid as the result row), weekly friend score (`LV.wk`, sent in `socStats`,
   last week's place reward once), season-limited hat + trail (`LV.lim`, in the `HATS` / `TRAILS` literals with `lim:1`, buy only in their season).
