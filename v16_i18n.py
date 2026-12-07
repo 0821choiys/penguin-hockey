@@ -47,7 +47,7 @@ R("document.querySelectorAll('.pbody').forEach(uiFade);", "document.querySelecto
 R("function uiTidy(){", """function i18nFit(){   // only acts when a title overflows its card; Korean titles fit, so Korean never changes
   if(I18N.lang==='ko')return;
   document.querySelectorAll('.screen.on .mode b').forEach(b=>{b.style.fontSize='';let fs=parseFloat(getComputedStyle(b).fontSize)||17,n=0;
-    while(b.scrollWidth>b.clientWidth+1&&fs>12&&n<14){fs-=1;b.style.fontSize=fs+'px';n++;}});
+    while(b.scrollWidth>b.clientWidth+1&&fs>11&&n<14){fs-=1;b.style.setProperty('font-size',fs+'px','important');n++;}});   // important: the landscape grid (v30) sets an !important size the plain inline style could not beat (weekly 2026-11-30)
 }
 function uiTidy(){""")
 # CSS

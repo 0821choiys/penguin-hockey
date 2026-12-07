@@ -140,6 +140,9 @@ function socCoopCfg(peerTy,peerHat){const host=NET.role==='host',pt=(Array.isArr
   if(cfg.net==='host'){const pk=NET.peer&&NET.peer.kit;if(NET.peer)NET.peer.kit=null;try{return o.apply(this,arguments);}finally{if(NET.peer)NET.peer.kit=pk;}}
   const sk=save.kit;save.kit=Object.assign({},sk||{},{on:false});try{return o.apply(this,arguments);}finally{save.kit=sk;}};}
 {const o=endMatch;endMatch=function(){const r=o.apply(this,arguments);try{socResult();}catch(e){}return r;};}
+// weekly 2026-11-30: an invite that arrived during a match was skipped and never shown afterwards (the toast only re-checks on the next inbox event) —
+// look again when the player is back on the menu (it is still valid for SOCD.invAge)
+{const o=toMenu;toMenu=function(){const r=o.apply(this,arguments);setTimeout(()=>{try{socInvCheck();}catch(e){}},400);return r;};}
 // ---- the 👫 screen: 친구 · 대전 · 랭킹 ----
 function socMsg(m,err){SOC.msg=m;SOC.msgErr=!!err;socPaint();clearTimeout(SOC.msgT);SOC.msgT=setTimeout(()=>{SOC.msg='';socPaint();},5000);}
 function socPaint(){if(G.ui==='sFriend')frRender();}
@@ -150,6 +153,9 @@ function socTabs(){const n=Object.keys(SOC.inbox.req||{}).length+socGiftsWaiting
 function socNeedLogin(){
   if(!accOn())return '<div class="fr-msg">'+__L('친구 대전 서버가 아직 연결되지 않았어요')+'</div><div class="fr-note">'+__L('곧 열릴 예정이에요!')+'</div>';
   return '<div class="soc-login"><b>'+__L('구글 계정으로 로그인하면 친구를 추가할 수 있어요')+'</b><span>'+__L('친구 목록은 계정에 저장돼서 휴대폰을 바꿔도 그대로예요')+'</span><button class="btn primary" id="socLogin">☁️ '+__L('로그인')+'</button></div>';}
+function socClaimBox(gw){if(!gw.length)return '';const cl=socClaimLeft();
+  return cl?'<button class="btn primary soc-gifts" id="socClaim">🎁 '+fmtL(__L('선물 {n}개 받기 (+{p}P)'),{n:Math.min(gw.length,cl),p:Math.min(gw.length,cl)*SOCD.gift})+'</button>'
+    :'<div class="fr-note soc-gifts-wait">🎁 '+fmtL(__L('선물은 하루 {n}개까지 받을 수 있어요. 내일 다시 받아요'),{n:SOCD.maxDay})+'</div>';}
 function socFrHtml(){
   if(!socOn())return socNeedLogin();
   if(!SOC.code){if(!SOC.busy&&SOC.st!=='err')setTimeout(socStart,0);return SOC.st==='err'?'<div class="fr-err">'+escH(SOC.msg)+'</div><button class="btn small" id="socRetry">'+__L('다시 시도')+'</button>':'<div class="fr-wait"><i class="fr-dot"></i>'+__L('불러오는 중…')+'</div>';}
@@ -158,7 +164,8 @@ function socFrHtml(){
   let h='<div class="soc-me"><div><small>'+__L('내 친구 코드')+'</small><b id="socMyCode">'+SOC.code+'</b></div><button class="btn small" id="socCopy">📋 '+__L('복사')+'</button></div>'
     +'<div class="fr-join soc-add"><input id="socCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345" aria-label="'+__L('친구 코드')+'"><button class="btn primary" id="socAddB">'+__L('친구 추가')+'</button></div>';
   if(SOC.msg)h+='<div class="'+(SOC.msgErr?'fr-err':'soc-ok')+'">'+SOC.msg+'</div>';
-  if(gw.length)h+='<button class="btn primary soc-gifts" id="socClaim">🎁 '+fmtL(__L('선물 {n}개 받기 (+{p}P)'),{n:Math.min(gw.length,socClaimLeft()),p:Math.min(gw.length,socClaimLeft())*SOCD.gift})+'</button>';
+  // weekly 2026-11-30: with today's limit used up the button said "선물 0개 받기 (+0P)" — say when they can be claimed instead
+  h+=socClaimBox(gw);
   if(req.length)h+='<div class="lbl">'+__L('친구 신청')+'</div>'+req.map(k=>{const r=SOC.inbox.req[k]||{};return '<div class="soc-row"><span class="soc-n">'+escH(String(r.n||'?').slice(0,16))+'</span><button class="btn small primary" data-soca="'+k+'">'+__L('수락')+'</button><button class="btn small ghost" data-socd="'+k+'">'+__L('거절')+'</button></div>';}).join('');
   h+='<div class="lbl">'+fmtL(__L('친구 ({a}/{b})'),{a:fr.length,b:SOCD.maxFr})+'</div>';
   if(!fr.length)h+='<div class="fr-note">'+__L('내 코드를 알려 주거나 친구의 코드를 입력해 보세요')+'</div>';

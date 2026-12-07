@@ -23,6 +23,6 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   await page.screenshot({path:path.join(__dirname,'shots','offline_'+mode+'.jpg'),type:'jpeg',quality:75});
   ok(logs.length===0,'no page errors'+(logs.length?': '+logs.join(' | '):''));
   console.log('   refused network requests (all optional): '+(net.length?[...new Set(net.map(u=>u.split('/')[2]))].join(', '):'none'));
-  const size=require('fs').statSync(path.resolve(__dirname,'../penguin-hockey-improved.html')).size;ok(size<=2*1024*1024,'file size '+size+' bytes ≤ 2 MB');
+  const size=require('fs').statSync(path.resolve(__dirname,'../penguin-hockey-improved.html')).size;ok(size<=5*1024*1024,'file size '+size+' bytes ≤ 5 MB (owner 2026-11-24; was 2 MB)');
   console.log('TOTAL offline '+mode+': '+pass+' passed, '+fail+' failed');await browser.close();process.exit(fail?1:0);
 })().catch(e=>{console.log('CRASH',e.message);process.exit(2);});
