@@ -57,3 +57,11 @@ body.gk-mode #tbDash,body.gk-mode #tbSwap{display:none!important}
   padding:9px 14px;border-radius:14px;background:rgba(9,29,52,.95);box-shadow:inset 0 0 0 1px rgba(160,212,255,.3),0 8px 20px rgba(2,10,24,.45);color:var(--frost,#eaf6ff);font-size:13px;line-height:1.35;pointer-events:auto}
 #gkTip b{font-size:14.5px}
 @media (orientation:landscape){#gkTip{top:calc(env(safe-area-inset-top,0px) + 64px)}}
+/* weekly 2026-11-30: on a 390 px phone the 🥅 tab's 무료 badge was cut at the panel edge (ja) and the 4th 내 포지션 button spilled
+   ("🥅 ゴーリー" cut off, the 🔒 outside the button in en / zh, "My / position" broken in two) —
+   the badge sits on the tab's corner, the label takes its own line when space is short, a locked goalie button shows 🔒 instead of 🥅 */
+.gk-kind button{overflow:visible}
+.gk-kind .gk-free{position:absolute;top:-8px;right:6px;margin:0;line-height:1.35;box-shadow:0 2px 6px rgba(2,10,24,.45)}
+#sqPos .sq-st-l{white-space:nowrap;flex:0 0 auto;width:auto;min-width:62px}
+#sqPos .sq-pos button{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){#sqPos .sq-st-l{flex:1 1 100%}#sqPos .sq-pos{flex-basis:100%}#sqPos .sq-pos button{flex:1 1 auto;padding:6px 3px;font-size:13.5px}}

@@ -52,11 +52,22 @@ begin('guest');
  const p0=save.points;const n=PH.socClaim();
  ok(n===SOCD.maxDay&&save.points===p0+SOCD.maxDay*SOCD.gift&&s.cn===SOCD.maxDay&&PH.socGiftsWaiting().length===2,'claim: '+n+' × '+SOCD.gift+'P = +'+(save.points-p0)+'P, 2 left for tomorrow');
  const p1=save.points;ok(PH.socClaim()===0&&save.points===p1,'the daily cap holds');
+ // weekly 2026-11-30: with the cap used up the screen said "선물 0개 받기 (+0P)" — now it says to come back tomorrow, no claim button
+ {const h=PH.socClaimBox(PH.socGiftsWaiting());
+  ok(PH.socClaimLeft()===0&&!/id="socClaim"/.test(h)&&/soc-gifts-wait/.test(h)&&!/\+0P/.test(h),'cap used up: no "0개 받기 (+0P)" button, a come-back-tomorrow note instead');
+  ok(/id="socClaim"/.test(((s.cn=SOCD.maxDay-1),PH.socClaimBox(PH.socGiftsWaiting())))&&/\+30P|\+'+SOCD.gift+'P/.test(PH.socClaimBox(PH.socGiftsWaiting())),'one left today: the button claims 1 (+'+SOCD.gift+'P)');s.cn=SOCD.maxDay;}
  s.cday='2000-01-01';ok(PH.socClaimLeft()===SOCD.maxDay&&PH.socClaim()===2&&save.points===p1+2*SOCD.gift,'a new day: the last 2 come in');
  SOC.inbox.gift.F0={t:5000};ok(PH.socGiftsWaiting().join()==='F0','the same friend’s next gift (newer time) waits again');
 }
 {SOC.mode='coop';const c=PH.socPlayPick();ok(/data-socdf="hard"/.test(c)&&/data-socm="coop" class="on"/.test(c),'co-op picks a difficulty for the AI team');
  SOC.mode='vs';ok(!/data-socdf/.test(PH.socPlayPick()),'1:1 has no difficulty row (the opponent is your friend)');SOC.mode='coop';}
+// weekly 2026-11-30: an invite that arrives during a match is shown once the player is back on the menu
+{const shown=()=>Object.keys(SOC.shownInv);
+ SOC.shownInv={};SOC.inbox.inv={U9:{c:'ROOM42',m:'coop',n:'Bo',t:Date.now()}};G.view='game';NET.st='idle';PH.socInvCheck();
+ ok(shown().length===0,'during a match the invite toast waits');
+  PH.toMenu();setTimeout(()=>{
+ ok(shown().join()==='U9ROOM42','back on the menu the waiting invite shows ('+shown().join()+')');
+ PH.socInvCheck();ok(shown().length===1,'… only once');SOC.inbox.inv={};
 // ---- save ----
 const load=s=>JSON.parse(cp.execFileSync(process.execPath,['-e',"const P=require('./harness.js');process.stdout.write(JSON.stringify(P.save.social));process.exit(0)"],{cwd:__dirname,env:Object.assign({},process.env,{SAVE:JSON.stringify(s)}),encoding:'utf8',stdio:['ignore','pipe','ignore']}));
 const base={v:10,tut:{done:true,asked:true}};
@@ -65,3 +76,4 @@ const base={v:10,tut:{done:true,asked:true}};
  const b=load(base);ok(b&&b.fw===0&&b.cw===0&&Object.keys(b.claim).length===0,'an old save → empty friend record');}
 ok(errs.length===0,'no errors '+errs.slice(0,3).join(' | '));
 console.log('TOTAL v52test: '+passes+' passed, '+fails+' failed');process.exit(fails?1:0);
+},700);}

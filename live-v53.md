@@ -47,3 +47,8 @@ Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static 
 
 ## Save (additive)
 `save.live = {cup:{w,st,done,tro}, wk:{w,s,pw,ps,cl}, guide:{sX:1}, lim}` — sanitised in loadSave.
+
+## Weekly fixes 2026-12-07 (`v54_weekly.js` / `.css`)
+- 📅 Last week's reward waits until every friend's score has loaded (`wkReady`); before, the ⭐ screen offered "1위 +50 P" while the friends were still "…" and a tap closed the week's reward for good. The screen repaints once they arrive (`socPaint` hook).
+- ⭐ Landscape phones: ▶ moves into the top row (like 원정), cup + route on the left, this week's friends on the right (`cupCols` wraps them; `display:contents` in portrait / PC, so those stay as before).
+- 🏅 The coach bar is re-placed whenever the home shows / the window changes (`coachLater`) and tries more spots (compact beside the club chip, under it, under the points, then `mini` without the streak chip), so it never covers the logo on landscape phones.
