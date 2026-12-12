@@ -124,3 +124,15 @@
 body.hub-open .pts{z-index:19}
 .hs-h{gap:8px}.hs-h b{flex:1 1 auto}
 .hs-pts{flex:0 0 auto;font:800 15px/1 'Fredoka','Jua',system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(160,212,255,.3);color:#eaf6ff}
+
+/* weekly 2026-12-12 */
+.cup-l,.cup-r{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+body.ph-res #achPop{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+@media (max-height:520px){
+  /* event screen: the cup on the left, the friends' week on the right, ▶ in the header (like 원정) so nothing covers the list */
+  #sCup .pbody{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start;align-content:start}
+  #sCup .cup-r{align-items:stretch}#sCup .cup-r .wk-h{margin-top:0}
+  #sCup .panel.pfix>#cupFoot{grid-column:2;grid-row:1;justify-self:center;margin:0}
+  #sCup #cupFoot .btn{min-height:38px!important;height:38px;padding:0 18px!important;font-size:16px!important;width:auto!important}
+  body.ph-res #achPop{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 60px)}
+}

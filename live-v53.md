@@ -47,3 +47,13 @@ Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static 
 
 ## Save (additive)
 `save.live = {cup:{w,st,done,tro}, wk:{w,s,pw,ps,cl}, guide:{sX:1}, lim}` — sanitised in loadSave.
+
+## Weekly self-critique 2026-12-12 (1.10.4 / 25)
+Found by playing fresh / veteran saves on tall, wide, wideS and pc (screenshots) + AI-vs-AI sim (3 matches: 7.7 goals, 0 stuck, 0 errors) + all 52 unit suites:
+1. **New player who skips the tutorial never got the home tour.** `gdHomeTry` returned at once while the welcome question was open (`guideOn()` is false until it is answered)
+   → it keeps trying while the question is up, and 건너뛰기 (`#tutNo`) restarts it; one shared timer (`gdHomeTry.t`).
+2. **Landscape event screen**: ▶ N단계 도전 sat over the friends' week list and the right half was empty → `.cup-l` (cup) / `.cup-r` (friends) two columns, ▶ in the header like 원정.
+3. **Landscape result title cut with "…"** (「1ステ…」) → `resFit` shrinks it to fit (min 16 px), then two short lines.
+4. **Achievement toast covered the result title** right at the win → `body.ph-res #achPop` sits above the buttons in portrait (the reward is a result row anyway).
+Test: `br/wk1212.js <tall|wide|wideS|pc> <lang>`.
+Not changed (noted): the welcome text still lists 이동 · 슛 · 패스 · 특수 기술 only (the tutorial also teaches 교체 · 패스 요청 · 뺏기).
