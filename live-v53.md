@@ -52,3 +52,13 @@ Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static 
 - 📅 Last week's reward waits until every friend's score has loaded (`wkReady`); before, the ⭐ screen offered "1위 +50 P" while the friends were still "…" and a tap closed the week's reward for good. The screen repaints once they arrive (`socPaint` hook).
 - ⭐ Landscape phones: ▶ moves into the top row (like 원정), cup + route on the left, this week's friends on the right (`cupCols` wraps them; `display:contents` in portrait / PC, so those stay as before).
 - 🏅 The coach bar is re-placed whenever the home shows / the window changes (`coachLater`) and tries more spots (compact beside the club chip, under it, under the points, then `mini` without the streak chip), so it never covers the logo on landscape phones.
+
+## Weekly self-critique 2026-12-12 (1.10.4 / 25, on top of the 2026-12-07 weekly)
+Found by playing fresh / veteran saves on tall, wide, wideS and pc (screenshots) + AI-vs-AI sim (3 matches: 7.7 goals, 0 stuck, 0 errors) + all unit suites:
+1. **New player who skips the tutorial never got the home tour.** `gdHomeTry` returned at once while the welcome question was open (`guideOn()` is false until it is answered)
+   → it keeps trying while the question is up, and 건너뛰기 (`#tutNo`) restarts it; one shared timer (`gdHomeTry.t`).
+2. **Landscape result title cut with "…"** (「1ステ…」) → `resFit` shrinks it to fit (min 16 px), then two short lines.
+3. **Achievement toast covered the result title** right at the win → `body.ph-res #achPop` sits above the buttons in portrait (the reward is a result row anyway).
+(The landscape event screen was found again — already fixed by the 2026-12-07 weekly's `cupCols`.)
+Test: `br/wk1212.js <tall|wide|wideS|pc> <lang>`.
+Not changed (noted): the welcome text still lists 이동 · 슛 · 패스 · 특수 기술 only (the tutorial also teaches 교체 · 패스 요청 · 뺏기).
