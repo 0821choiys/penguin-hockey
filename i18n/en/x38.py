@@ -1,6 +1,6 @@
 X={
-"뺏기":("Poke","抢断","スティール"),
-"뺏기!":("Poke!","抢断！","スティール！"),
+"뺏기":("Steal","抢断","奪う"),   # v53 renamed the button (x53); kept equal here so the two entries agree
+"뺏기!":("Steal!","抢断！","奪う！"),
 "🙋 여기!":("🙋 Here!","🙋 这里！","🙋 こっち！"),
 "버튼으로만":("Buttons only","仅按钮","ボタンだけ"),
 "패스 요청":("Call","要球","パス要求"),

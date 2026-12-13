@@ -98,6 +98,13 @@
 @media (max-height:520px){#menuRun,.hm-duo{display:none!important}}
 /* 모든 경기 모드 in landscape: 9 cards with 🧊 — five per row keeps them in two rows so 티어 게임 and 뒤로 stay on screen (v30 had four per row for eight) */
 @media (orientation:landscape) and (max-height:520px){#sMode .modes:has(>#modeRun){grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+/* weekly 2026-11-30: at five per row the titles were cut ("クイック…", "Quick Mat…") and a three-line subtitle pushed 뒤로 off a 360 px screen —
+   a narrower icon column gives the text room, the title fitter (i18nFit) may shrink a long title, a subtitle keeps to two lines */
+@media (orientation:landscape) and (max-height:520px){
+  #sMode .modes:has(>#modeRun)>.mode{grid-template-columns:24px minmax(0,1fr)!important;column-gap:4px!important;padding-left:6px!important;padding-right:6px!important}
+  #sMode .modes:has(>#modeRun)>.mode>i{font-size:19px!important;justify-self:center}
+  #sMode .modes:has(>#modeRun)>.mode>span{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+}
 /* landscape phones: like the other panels (v30) — title | the run's buttons | 뒤로 in one top row, the route and cards scroll below */
 @media (orientation:landscape) and (max-height:520px){
   .screen .panel.pfix.run-panel>#runFoot{grid-column:2;grid-row:1;flex-direction:row;justify-self:center;margin:0;gap:6px}

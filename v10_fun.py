@@ -52,6 +52,9 @@ body.rm.fever::after,body.noflash.fever::after{animation:none}
 #fxChip.on{display:block}
 body.touch #fxChip{left:calc(env(safe-area-inset-left,0px) + 86px);top:calc(env(safe-area-inset-top,0px) + 74px);bottom:auto}
 @media (max-width:480px){#soHud{top:calc(env(safe-area-inset-top,0px) + 100px)}#fever{top:calc(env(safe-area-inset-top,0px) + 74px);font-size:15px}}
+/* weekly 2026-11-30: on PC and landscape the chip sat right on the line under the scoreboard (#modeTag, 66–85 px) and hid ⚡ SUDDEN DEATH; while FEVER is on a tip (#hint, 92 px) moves under the chip */
+@media (min-width:481px){#fever{top:calc(env(safe-area-inset-top,0px) + 90px);font-size:16px}body.fever #hint{top:calc(env(safe-area-inset-top,0px) + 122px)}}
+@media (orientation:landscape) and (max-height:520px){body.fever #hint{top:calc(env(safe-area-inset-top,0px) + 144px)}}   /* the landscape #hint has zoom .85, which scales its top too */
 </style>""")
 R("🐧 펭귄마다 <b>강점과 약점</b>이 있어요 (스카우트 › 도감).</div>",
   "🐧 펭귄마다 <b>강점과 약점</b>이 있어요 (스카우트 › 도감).<br>🐟⛄🔥🧲 <b>빙판 아이템</b>: 빠른 경기·자유 경기·토너먼트에서 빙판에 나타나요. 지나가면 얻어요 (설정에서 끌 수 있어요).<br>🔥 <b>피버 타임</b>: 콤보 x5를 달성하면 8초 동안 슛·스피드가 강해지고, 피버 중 골은 보너스 포인트!<br>🥅 <b>승부차기</b>: 연장전까지 비기면 3번씩 차서 승부를 가려요.</div>")

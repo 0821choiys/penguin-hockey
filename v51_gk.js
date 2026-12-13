@@ -271,9 +271,9 @@ if(typeof APP_OV!=='undefined'){APP_OV.push('#gkFx','#gkDlg');APP_OVBTN.push('#g
 function gkSqBox(n,cw){const id=gkEq(),me=gkPos(n)==='gk';
   return '<div class="sq-gkc'+(me?' me':'')+'" data-gkslot="1" style="--cw:'+Math.round(cw*.9)+'px">'+(id?gkCard(id):'<div class="sq-empty"><span>'+__L('기본 골키퍼')+'</span><small>GK</small></div>')+'<div class="sq-role">GK'+(me?' · 🎮':'')+'</div></div>';}
 function gkSqRow(n){const el=$('#sqPos');if(!el)return;const cur=gkPos(n),has=!!gkEq();
-  const opts=[['attacker',POSN.attacker],['mid',POSN.mid],['defender',POSN.defender],['gk','🥅 '+__L('골키퍼')]];
+  const opts=[['attacker',POSN.attacker],['mid',POSN.mid],['defender',POSN.defender],['gk',(has?'🥅 ':'🔒 ')+__L('골키퍼')]];
   el.innerHTML='<span class="sq-st-l">'+__L('내 포지션')+'</span><div class="seg sq-pos">'+opts.map(x=>{const k=x[0],off=(n<2&&k!=='attacker')||(k==='mid'&&n<3),lock=k==='gk'&&!has;
-    return '<button data-pos="'+k+'" class="'+(cur===k?'on':'')+(lock?' lock':'')+'"'+(off?' disabled':'')+'>'+x[1]+(lock?' 🔒':'')+'</button>';}).join('')+'</div><small>'
+    return '<button data-pos="'+k+'" class="'+(cur===k?'on':'')+(lock?' lock':'')+'"'+(off?' disabled':'')+'>'+x[1]+'</button>';}).join('')+'</div><small>'
     +(n<2?__L('2명 이상 경기에서 포지션을 고를 수 있어요'):cur==='gk'?__L('경기 내내 골키퍼를 직접 조종해요 · 펭귄 팀원은 모두 AI'):fmtL(__L('주장이 {r} 자리에서 시작해요'),{r:POSN[cur]})+(has?'':' · '+__L('골키퍼로 뛰려면 골키퍼 뽑기에서 골키퍼가 필요해요')))+'</small>';
   el.querySelectorAll('[data-pos]').forEach(b=>{b.onclick=()=>{const k=b.dataset.pos;try{SFX.ui();}catch(e){}if(k==='gk'&&!gkEq()){flashMsg(__L('골키퍼로 뛰려면 골키퍼 뽑기에서 골키퍼가 필요해요'));gkPick();return;}save.set.pos=k;persist();sqSel=null;renderSquad();};});
   const g=document.querySelector('#sqBoard [data-gkslot]');if(g)g.onclick=()=>{try{SFX.ui();}catch(e){}gkPick();};
