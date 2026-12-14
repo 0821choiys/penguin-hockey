@@ -47,3 +47,30 @@ Code: `v53_live.js` / `.css` / `.py`; translations `i18n/en/x53.py` + 14 static 
 
 ## Save (additive)
 `save.live = {cup:{w,st,done,tro}, wk:{w,s,pw,ps,cl}, guide:{sX:1}, lim}` — sanitised in loadSave.
+
+## Weekly fixes 2026-12-07 (`v54_weekly.js` / `.css`)
+- 📅 Last week's reward waits until every friend's score has loaded (`wkReady`); before, the ⭐ screen offered "1위 +50 P" while the friends were still "…" and a tap closed the week's reward for good. The screen repaints once they arrive (`socPaint` hook).
+- ⭐ Landscape phones: ▶ moves into the top row (like 원정), cup + route on the left, this week's friends on the right (`cupCols` wraps them; `display:contents` in portrait / PC, so those stay as before).
+- 🏅 The coach bar is re-placed whenever the home shows / the window changes (`coachLater`) and tries more spots (compact beside the club chip, under it, under the points, then `mini` without the streak chip), so it never covers the logo on landscape phones.
+
+## Weekly self-critique 2026-12-12 (1.10.4 / 25, on top of the 2026-12-07 weekly)
+Found by playing fresh / veteran saves on tall, wide, wideS and pc (screenshots) + AI-vs-AI sim (3 matches: 7.7 goals, 0 stuck, 0 errors) + all unit suites:
+1. **New player who skips the tutorial never got the home tour.** `gdHomeTry` returned at once while the welcome question was open (`guideOn()` is false until it is answered)
+   → it keeps trying while the question is up, and 건너뛰기 (`#tutNo`) restarts it; one shared timer (`gdHomeTry.t`).
+2. **Landscape result title cut with "…"** (「1ステ…」) → `resFit` shrinks it to fit (min 16 px), then two short lines.
+3. **Achievement toast covered the result title** right at the win → `body.ph-res #achPop` sits above the buttons in portrait (the reward is a result row anyway).
+(The landscape event screen was found again — already fixed by the 2026-12-07 weekly's `cupCols`.)
+Test: `br/wk1212.js <tall|wide|wideS|pc> <lang>`.
+Not changed (noted): the welcome text still lists 이동 · 슛 · 패스 · 특수 기술 only (the tutorial also teaches 교체 · 패스 요청 · 뺏기).
+
+## Weekly self-critique 2026-12-14 (1.10.5 / 26, on top of the 2026-12-12 weekly)
+Found by screenshots on pc / tall / wide / wideS in ko / en / zh / ja + AI-vs-AI sim (4 matches, rules full: 8.25 goals, 0 stuck, 0 errors) + all unit suites:
+1. **Landscape 내 팀 / 상점 sheets broke tile names mid-word** (「スティッ / ク工房」, 「ニシンパ / ス」, "Herring / Pass"): 4 tiles in a row and a 620 px grid
+   → two columns over the full card width, names on one line (`v54_weekly.css`).
+2. **Landscape result title wrapped mid-word** (「1ステージ突 / 破！」 on 740×360): the button row kept 112 px for the points pill, which the result screen hides
+   → the row uses that room, buttons a little slimmer; the title stays one line at 28 px.
+3. **`tuttest` failed once in the weekly run** (4 checks, the tutorial did not finish; 0 of 22 reruns): the scripted player never picked up a puck knocked loose in 뺏기,
+   so that step took up to 25 s → it picks it up now (≤ 11 s), and the test prints the step it is stuck on if it ever stays.
+Test: `br/wk1214.js <pc|tall|wide|wideS> <lang>`.
+Noted, not changed (owner's call): the 🎅 산타 모자 / 크리스마스 trail are season 2's items, and season 2 ends 2026-12-20 — before Christmas; season 3 (12-21 → 01-17) sells 🎩 / 새해 금빛.
+Also noted: on 740×360 in Japanese the quick-match subtitle leaves 「し」 alone on its second line (the quick-match button is not restyled by rule).
