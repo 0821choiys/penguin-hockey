@@ -14,3 +14,16 @@
 /* 🏅 coach bar, last step before it would touch the logo on landscape phones: no streak chip, a shorter bar (coachPlace) */
 #coachBar.mini .cb-st{display:none}
 #coachBar.mini .cb-bar{width:28px}
+/* weekly 2026-12-14: landscape phones — the 내 팀 / 상점 sheets put 4 tiles in a row, so tile names broke mid-word
+   (「スティッ / ク工房」, 「ニシンパ / ス」, "Herring / Pass"); the two-tile 상점 sheet even used only half the width. Two columns: every name on one line. */
+@media (max-height:520px){
+  #sMenu .hm-sheet .hm-cta{grid-template-columns:1fr 1fr!important;width:100%!important}
+  #sMenu .hm-sheet .hm-cta .btn.hm-b{min-height:54px!important}
+  #sMenu .hm-sheet .hm-cta .btn.hm-b .tx b{white-space:nowrap}
+}
+/* weekly 2026-12-14: landscape result — the button row kept 112 px free for the points pill, which the result screen does not show, so the title got
+   ~110 px and wrapped mid-word (「1ステージ突 / 破！」). The row now uses that room and the buttons are a little slimmer. */
+@media (orientation:landscape) and (max-height:520px){
+  #sResult .panel.pfix>.row:last-child{margin-right:0!important}
+  #sResult .panel.pfix>.row:last-child .btn{padding-left:16px!important;padding-right:16px!important;font-size:17px!important}
+}
