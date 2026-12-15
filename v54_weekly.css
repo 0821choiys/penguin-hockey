@@ -1,0 +1,16 @@
+/* v54: weekly fixes (2026-11-30 port) */
+/* ⚡ SUDDEN DEATH / 🥅 SHOOTOUT under the scoreboard pulsed with clkP, which animates transform:scale only — that dropped the label's
+   translateX(-50%), so it slid half its width sideways every 0.8 s. Its own pulse keeps it centred. */
+#modeTag.sd{animation-name:mtP}
+@keyframes mtP{50%{transform:translateX(-50%) scale(1.12);text-shadow:0 0 18px #ff6060}}
+/* ⭐ event screen: two columns + ▶ in the top row on landscape phones (portrait / PC unchanged: the wrappers are display:contents there) */
+.cup-l,.cup-r{display:contents}
+@media (orientation:landscape) and (max-height:520px){
+  .screen .panel.pfix.cup-panel>#cupFoot{grid-column:2;grid-row:1;justify-self:center;margin:0;min-width:0;max-width:100%}
+  .screen .panel.pfix.cup-panel>#cupFoot .btn{min-height:38px!important;height:38px;min-width:0!important;width:auto!important;padding:0 20px!important;font-size:16px!important}
+  #sCup .panel.pfix>#cupBody.pbody{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:center!important;gap:18px}
+  #sCup .cup-l,#sCup .cup-r{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:1 1 0;min-width:0;max-width:440px}
+}
+/* 🏅 coach bar, last step before it would touch the logo on landscape phones: no streak chip, a shorter bar (coachPlace) */
+#coachBar.mini .cb-st{display:none}
+#coachBar.mini .cb-bar{width:28px}

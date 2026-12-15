@@ -55,6 +55,13 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   await E(()=>document.getElementById('coUp').click());await wait(300);
   const closed=await E(()=>!document.getElementById('coUp').classList.contains('on'));ok(closed,'a tap closes the level-up moment');
   await shot('result');
+  // weekly 2026-12-07: back home from a match the bar was placed while the home was hidden and covered the logo on landscape phones
+  await E(()=>{window.__PH.toMenu();});await wait(1200);
+  const bk=await E(()=>{const b=document.getElementById('coachBar').getBoundingClientRect(),ov=s=>{const e=document.querySelector(s);if(!e)return 0;const r=e.getBoundingClientRect();if(!r.width)return 0;
+    const x=Math.min(b.right,r.right)-Math.max(b.left,r.left),y=Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top);return x>4&&y>4?Math.round(x)+'×'+Math.round(y):0;};
+    return {logo:ov('#sMenu .logo'),pts:ov('#pts'),cta:ov('#sMenu .hm-cta'),right:Math.round(b.right),vw:innerWidth,cls:document.getElementById('coachBar').className};});
+  ok(!bk.logo&&!bk.pts&&!bk.cta&&bk.right<=bk.vw,'back home after a match: the coach bar covers neither the logo, the points nor the buttons '+JSON.stringify(bk));
+  await shot('home2');
   const errs=logs.filter(l=>!/favicon|net::ERR/.test(l));ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
   console.log('TOTAL: '+pass+' passed, '+fail+' failed');await browser.close();process.exit(fail?1:0);
 })().catch(e=>{console.log('CRASH',e);process.exit(1);});

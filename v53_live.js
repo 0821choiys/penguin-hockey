@@ -224,22 +224,30 @@ document.addEventListener('click',ev=>{if(!GDQ.id||!GDQ.el||GDQ.busy)return;if(!
 addEventListener('scroll',()=>{if(GDQ.id&&GDQ.el&&GDQ.el.isConnected)gdPlace(GDQ.el);},true);
 addEventListener('resize',()=>{if(GDQ.id&&GDQ.el&&GDQ.el.isConnected)gdPlace(GDQ.el);});
 // the home tour waits until nothing covers the home (tutorial question, attendance, news)
-function gdHomeTry(n){if(!guideOn()||liveS().guide.sMenu||(G.ui&&G.ui!=='sMenu'))return;const q=$('.dock5 [data-hub="team"]');if(!q)return;const r=q.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-  if(t&&q.contains(t)){guideShow('sMenu');return;}if(n>0)setTimeout(()=>gdHomeTry(n-1),1500);}
+// weekly 2026-12-12: the welcome question (튜토리얼 시작 / 건너뛰기) used to end the tries at once (guideOn() is false until it is answered),
+// so a new player who skipped the tutorial never got the home tour: keep trying while the question is open, and start again when it is answered.
+function gdHomeTry(n){if(liveS().guide.sMenu)return;const q=$('.dock5 [data-hub="team"]');
+  if(q&&guideOn()&&(!G.ui||G.ui==='sMenu')){const r=q.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(t&&q.contains(t)&&guideShow('sMenu'))return;}
+  clearTimeout(gdHomeTry.t);if(n>0)gdHomeTry.t=setTimeout(()=>gdHomeTry(n-1),1500);}
 // ---------- hooks ----------
 {const o=goScreen;goScreen=function(id){
   if(id==='sMenu'&&liveHubRet){const k=liveHubRet;liveHubRet='';const r=o.apply(this,arguments);hubOpen(k);liveMenu();return r;}
-  if(id!=='sMenu')hubClose(true);
+  if(id!=='sMenu')hubClose(true);if(id!=='sResult')document.body.classList.remove('ph-res');
   const r=o.apply(this,arguments);
   if(id==='sMenu')liveMenu();if(id==='sCup')renderCup();
   if(id==='sMode'){const a=$('#goalBadge'),b=$('#modeGoalBadge');if(a&&b)b.textContent=a.style.display==='none'?'':(a.textContent||'');}
-  try{if(id==='sMenu')setTimeout(()=>gdHomeTry(20),700);else setTimeout(()=>{if(G.ui===id)guideShow(id);},380);}catch(e){}
+  try{if(id==='sMenu'){clearTimeout(gdHomeTry.t);gdHomeTry.t=setTimeout(()=>gdHomeTry(20),700);}else setTimeout(()=>{if(G.ui===id)guideShow(id);},380);}catch(e){}
   return r;};}
 {const o=startMatch;startMatch=function(){liveHubRet='';hubClose(true);return o.apply(this,arguments);};}
 {const o=runMatchStart;runMatchStart=function(cfg){o.apply(this,arguments);try{cupMatchStart(cfg);}catch(e){}};}
 {const o=runStep;runStep=function(dt){o.apply(this,arguments);const c=G.cfg;if(c&&c.mode==='cup'&&c.cup&&c.cup.mod==='golden'){G.runGT-=dt;if(G.runGT<=0){G.runGT=RUN.goldEvery;if(!(G.goldenT>0))evStart('golden');}}};}
 {const o=runFirstDone;runFirstDone=function(){if(o.apply(this,arguments))return true;const c=G.cfg;return !!(c&&c.mode==='cup'&&c.cup&&c.cup.mod==='first3'&&G.mine&&(G.mine.score>=RUN.first||G.mine.opp.score>=RUN.first));};}
-{const o=showResultScreen;showResultScreen=function(){const R=G.result;if(R&&!R.wk){R.wk=1;try{R.wkP=wkAdd(G.cfg,R.win,R.draw);}catch(e){}}return o.apply(this,arguments);};}
+{const o=showResultScreen;showResultScreen=function(){const R=G.result;if(R&&!R.wk){R.wk=1;try{R.wkP=wkAdd(G.cfg,R.win,R.draw);}catch(e){}}const r=o.apply(this,arguments);
+  try{document.body.classList.add('ph-res');resFit();requestAnimationFrame(resFit);setTimeout(resFit,300);}catch(e){}return r;};}
+// weekly 2026-12-12: in landscape the result title shares the top row with the buttons and was cut (「1ステ…」): shrink it to fit instead (min 16 px, then two lines)
+function resFit(){const t=$('#rTitle');if(!t||G.ui!=='sResult')return;t.style.fontSize='';t.style.whiteSpace='';t.style.lineHeight='';if(innerHeight>520)return;
+  let f=parseFloat(getComputedStyle(t).fontSize)||28;while(t.scrollWidth>t.clientWidth+1&&f>16){f-=1;t.style.setProperty('font-size',f+'px','important');}
+  if(t.scrollWidth>t.clientWidth+1){t.style.setProperty('font-size','17px','important');t.style.whiteSpace='normal';t.style.lineHeight='1.05';}}   // still too long: two short lines
 {const o=socStats;socStats=function(){const s=o.apply(this,arguments),k=wkCur();s.w=k.w;s.ws=k.s;s.pw=k.pw;s.ps=k.ps;return s;};}
 {const o=phBack;phBack=function(){try{const d=$('#guideDlg');if(d&&d.classList.contains('on')){gdEnd();return 'ok';}if(G.ui==='sMenu'&&hubClose())return 'ok';}catch(e){}return o.apply(this,arguments);};}
 // ---------- 🎓 tutorial steps added in v53: 교체 · 패스 요청 · 뺏기 ----------
@@ -270,4 +278,5 @@ function liveInit(){
   document.querySelectorAll('[data-hub]').forEach(b=>b.addEventListener('click',()=>hubOpen(b.dataset.hub)));
   document.querySelectorAll('.hm-sheet').forEach(sh=>{
     sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.hs-x')){hubClose();return;}const g=e.target.closest('[data-go]');if(g)liveHubRet=sh.id==='hubTeam'?'team':'shop';});});
-  liveMenu();setTimeout(()=>gdHomeTry(20),1500);setInterval(()=>{try{if(G.ui==='sMenu')liveDots();}catch(e){}},3000);}
+  {const tn=$('#tutNo');if(tn)tn.addEventListener('click',()=>{clearTimeout(gdHomeTry.t);gdHomeTry.t=setTimeout(()=>gdHomeTry(20),600);});}
+  liveMenu();gdHomeTry.t=setTimeout(()=>gdHomeTry(20),1500);setInterval(()=>{try{if(G.ui==='sMenu')liveDots();}catch(e){}},3000);}
