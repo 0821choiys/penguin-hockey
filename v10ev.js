@@ -13,7 +13,7 @@ ok(PH.eventsOn()&&G.evT>30,'events on in quick match, first one after ~35-50 s')
  ok(hit,'🦭 the seal knocks over a penguin in its path');ok(!G.ev,'seal leaves the rink after its run');}
 // gust
 {let g=0;while(G.state!=='play'&&g++<600)step(1/60);PH.evStart('gust');const ev=G.ev,pk=G.puck;pk.x=0;pk.z=0;pk.vx=pk.vz=0;G.carry=null;for(const q of G.pengs)if(!q.goalie){const d=Math.hypot(q.x,q.z)||1;if(d<9){q.x=q.x/d*10;q.z=q.z/d*10;}q.vx=q.vz=0;}run(.5);
- const along=pk.x*ev.wx+pk.z*ev.wz;ok(along>.1,'🌬️ the gust pushes the puck downwind ('+along.toFixed(2)+' m)');run(6);ok(!G.ev,'gust ends after 6 s');}
+ const along=pk.x*ev.wx+pk.z*ev.wz;ok(along>.1,'🌬️ the gust pushes the puck downwind ('+along.toFixed(2)+' m)');{let pt=0;for(let i=0;i<60*20&&G.ev;i++){if(G.state==='play')pt+=1/60;step(1/60);}ok(!G.ev&&pt<6.2,'gust ends after 6 s of play ('+(pt+.5).toFixed(2)+' s; a whistle pauses it — weekly 2026-12-07: the test used to count stoppage time too and failed 1 run in 4)');}}
 // fish rain
 {PH.funReset&&0;const n0=G.items.length;for(const it of G.items){}PH.evStart('fish');ok(G.items.length>=Math.min(3,n0+2),'🐟 fish rain drops items on the ice ('+G.items.length+')');}
 // golden puck

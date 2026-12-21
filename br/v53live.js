@@ -113,6 +113,10 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS 
   ok(cs.nodes===5&&cs.txt===cs.want,'5 stages, rewards on screen = code ('+cs.txt+')');
   bad=await layout('#sCup');ok(bad.length===0,'cup layout '+bad.slice(0,4).join(' | '));
   await shot('5_cup');
+  // weekly 2026-12-07: on landscape phones ▶ sat over the friend ranking and the right half was empty
+  const cov=await E(()=>{const g=document.getElementById('cupGo'),w=document.querySelector('#cupBody .wk-h');if(!g||!w)return 'missing';const a=g.getBoundingClientRect(),b=document.getElementById('cupBody').getBoundingClientRect(),c=w.getBoundingClientRect();
+    const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);return (ox>2&&oy>2?'▶ over the body '+Math.round(ox)+'×'+Math.round(oy)+' ':'')+(c.bottom>Math.min(innerHeight,b.bottom)+1?'friends title below the fold ('+Math.round(c.bottom)+')':'');});
+  ok(!cov,'cup: ▶ is clear of the cup / friends and the friends title is on screen '+cov);
   ok(await tap('#cupGo')===true,'▶ 1단계 도전');await pump(1);
   ok(await E(()=>window.__PH.G.cfg&&window.__PH.G.cfg.mode==='cup'&&window.__PH.G.cfg.cup.st===1),'a cup match is on');
   const p0=await E(()=>window.__PH.save.points);
