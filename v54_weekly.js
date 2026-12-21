@@ -29,3 +29,15 @@ function coachLater(){clearTimeout(coachLater.t);requestAnimationFrame(()=>{try{
 {const o=show;show=function(){const r=o.apply(this,arguments);if(G.ui==='sMenu')coachLater();return r;};}
 addEventListener('resize',()=>{clearTimeout(coachPlace.rt);coachPlace.rt=setTimeout(()=>{if(G.ui==='sMenu')coachLater();},150);});
 try{document.fonts.ready.then(()=>{if(G.ui==='sMenu')coachLater();});}catch(e){}
+// weekly 2026-12-21: a home tile name whose longest word is wider than its tile (「ペンギン遠征」 on 390 px split into 「ペンギン遠 / 征」) gets a smaller
+// font until that word fits (never under 13 px); names that break between words (English) stay as they are.
+function hmFit(){const tok=document.createElement('span');tok.style.cssText='position:absolute;left:-9999px;top:0;white-space:nowrap;visibility:hidden';document.body.appendChild(tok);const out=[];
+  try{document.querySelectorAll('#sMenu .hm-cta .btn.hm-b .tx>b').forEach(b=>{b.style.fontSize='';if(!b.offsetParent||!b.clientWidth)return;
+    const txt=[...b.childNodes].map(n=>n.nodeType===3?n.textContent:n.id==='psTitle'?n.textContent:'').join(' ');
+    const cs=getComputedStyle(b);tok.style.font=cs.font;tok.style.letterSpacing=cs.letterSpacing;let w=0;
+    for(const t of txt.split(/[\s\u200b]+/))if(t){tok.textContent=t;w=Math.max(w,tok.getBoundingClientRect().width);}
+    const av=b.clientWidth-1,fs=parseFloat(cs.fontSize);if(w>av&&fs>13){const n=Math.max(13,Math.floor(fs*av/w*2)/2);b.style.fontSize=n+'px';out.push(txt.trim()+':'+n);}});}
+  finally{tok.remove();}return out;}
+function hmFitLater(){requestAnimationFrame(()=>{try{hmFit();}catch(e){}});}
+{const o=coachLater;coachLater=function(){const r=o.apply(this,arguments);hmFitLater();return r;};}
+{const o=hubOpen;hubOpen=function(){const r=o.apply(this,arguments);hmFitLater();return r;};}

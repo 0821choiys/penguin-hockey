@@ -227,7 +227,8 @@ for(const k of[null,'blizzard','thin','night']){
     if(G.state==='over'&&G.resultShown)break;
   }
   const bad=G.pengs.some(p=>!isFinite(p.x)||!isFinite(p.z))||!isFinite(G.puck.x);
-  ok(!bad&&maxOut<.05&&G.state==='over','soak '+(k||'normal')+': finished, no NaN, nobody outside the rink (goals '+goals+', combo shots '+combos+', knockdowns '+falls+')');
+  const why=[bad?'NaN position':'',maxOut>=.05?'outside the rink by '+maxOut.toFixed(2)+' m':'',G.state!=='over'?'not finished (state '+G.state+', clock '+(G.timeLeft|0)+' s left)':''].filter(Boolean).join(', ');   // weekly 2026-12-21: say which part failed (one unexplained failure in 2026-12-21's run, 0 of 6 reruns)
+  ok(!bad&&maxOut<.05&&G.state==='over','soak '+(k||'normal')+': finished, no NaN, nobody outside the rink (goals '+goals+', combo shots '+combos+', knockdowns '+falls+')'+(why?' :: '+why:''));
 }
 ok(errs.length===0,'no errors logged'+(errs.length?' :: '+errs.slice(0,3).join(' | '):''));
 console.log('TOTAL: '+passes+' passed, '+fails+' failed');process.exit(fails?1:0);

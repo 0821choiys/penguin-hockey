@@ -2,4 +2,4 @@
 _st_end54 = s.rfind("</style>", 0, s.find("</head>"))
 s = s[:_st_end54] + rd('v54_weekly.css') + "\n" + s[_st_end54:]
 R("/* ================= INIT ================= */", rdm('v54_weekly.js') + "\n/* ================= INIT ================= */")
-R("window.__PH={doPull,pullOnce,", "window.__PH={doPull,pullOnce,wkReady,")
+R("window.__PH={doPull,pullOnce,", "window.__PH={doPull,pullOnce,wkReady,hmFit,")
