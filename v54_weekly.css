@@ -34,3 +34,8 @@
   #sMenu .hm-sheet .hm-cta .btn.hm-b{min-height:58px!important;padding:8px 12px!important}
   #sMenu .hm-sheet .hm-cta .btn.hm-b .tx b{white-space:nowrap}
 }
+
+/* weekly 2026-12-28: 팀 편성 → 꾸미기 — since v55 the hat / trail rows hold 16+ chips and the row names (모자 / 트레일 / 펭귄 해금) sat in the middle of each tall row,
+   scrolled out of view: the trail chips ran straight into the penguin chips with no name. The name now sits at the top of its row and stays in view while the row scrolls. */
+#sqStyle .sq-st-row{align-items:flex-start}
+#sqStyle .sq-st-l{position:sticky;top:0;padding-top:7px;z-index:1}

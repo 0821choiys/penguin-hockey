@@ -41,3 +41,27 @@ function hmFit(){const tok=document.createElement('span');tok.style.cssText='pos
 function hmFitLater(){requestAnimationFrame(()=>{try{hmFit();}catch(e){}});}
 {const o=coachLater;coachLater=function(){const r=o.apply(this,arguments);hmFitLater();return r;};}
 {const o=hubOpen;hubOpen=function(){const r=o.apply(this,arguments);hmFitLater();return r;};}
+// weekly 2026-12-28: hmFit ran only from requestAnimationFrame; a frame that never comes (WebView in the background, the headless tests) left 「ペンギン遠 / 征」.
+// A timer runs it as well (it is idempotent).
+{const o=hmFitLater;hmFitLater=function(){o.apply(this,arguments);clearTimeout(hmFitLater.t);hmFitLater.t=setTimeout(()=>{try{if(G.ui==='sMenu')hmFit();}catch(e){}},250);};}
+// weekly 2026-12-28: on a portrait result the achievement toast (2026-12-12: fixed 104 px above the bottom) covered the main button whenever the buttons sit higher
+// (🧊 원정 / ⭐ 컵 results: 「선택 강화」 hidden for 2.6 s). Now it is lifted above every result button it would touch; it still lets taps through.
+function achPlace(){const el=$('#achPop');if(!el)return '';el.style.bottom='';el.style.top='';if(G.ui!=='sResult'||innerHeight<=520)return 'css';
+  const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight,cs=getComputedStyle(el),rt=parseFloat(cs.right)||14,x1=W-rt-w,x2=W-rt;
+  const bs=[...document.querySelectorAll('#sResult button')].map(b=>b.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0&&r.right>x1&&r.left<x2);
+  let bot=parseFloat(cs.bottom)||104;
+  for(let i=0;i<6;i++){const top=H-bot-h,y2=H-bot,hit=bs.filter(r=>r.bottom>top+2&&r.top<y2-2);if(!hit.length)break;bot=H-Math.min(...hit.map(r=>r.top))+8;}
+  if(H-bot-h<8)return 'nofit';el.style.bottom=Math.round(bot)+'px';return 'up '+Math.round(bot);}
+{const o=achNext;achNext=function(){const r=o.apply(this,arguments);try{achPlace();}catch(e){}return r;};}
+{const o=showResultScreen;showResultScreen=function(){const r=o.apply(this,arguments);try{achPlace();setTimeout(achPlace,320);}catch(e){}return r;};}
+// weekly 2026-12-28: on portrait phones the result title wrapped mid-word in Japanese (「ステージ 1突 / 破！」 at 390 px; resFit only handled landscape).
+// A title that needs two lines first shrinks to fit one (never under 22 px); a title still too long at 22 px wraps at its own size as before.
+function resFitP(){const t=$('#rTitle');if(!t||G.ui!=='sResult'||innerHeight<=520)return '';t.style.fontSize='';t.style.whiteSpace='nowrap';
+  // scrollWidth hides a centred line's overflow (316 px of text in a 312 px box reads 312): measure the text itself
+  const cs=getComputedStyle(t),av=t.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-2,rg=document.createRange();rg.selectNodeContents(t);
+  const tw=()=>rg.getBoundingClientRect().width;let f=parseFloat(cs.fontSize)||34;const f0=f;
+  if(tw()<=av){t.style.whiteSpace='';return 'fits';}
+  for(let i=0;i<4&&tw()>av&&f>22;i++){f=Math.max(22,Math.floor(f*av/tw()*2)/2);t.style.setProperty('font-size',f+'px','important');}
+  while(tw()>av&&f>22){f-=.5;t.style.setProperty('font-size',f+'px','important');}
+  if(tw()>av){t.style.fontSize='';t.style.whiteSpace='';return 'wrap';}return f0+'→'+f;}
+{const o=resFit;resFit=function(){const r=o.apply(this,arguments);try{resFitP();}catch(e){}return r;};}

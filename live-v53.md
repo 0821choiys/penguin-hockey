@@ -90,3 +90,15 @@ Found by the unit suites, browser checks on pc / tall / wide / wideS (+ 360×640
 Season 3 (2026-12-21 → 2027-01-17) started during the run and was checked on screen: pass at tier 0 · D-28 with the new fish, ⏳ shop sells 🎩 / 새해 금빛,
 ranked S3 · 28 days, the event cup moved to the 🎯 sniper cup (7 days).
 Test: `br/wk1221.js <pc|tall|small|wide|wideS> <lang>` (every word of every home / sheet tile name on one line, inside its tile; names ≥ 13 px; sheets on screen).
+
+### Weekly 2026-12-28 (1.11.2 / 28, on top of the 2026-12-21 weekly — merging this PR alone brings in #7 – #12)
+Found by the unit suites (with the Firebase emulators), 35 browser checks + the reruns, screenshots and AI-vs-AI sims (4 matches, rules full: 7.75 goals, 0 stuck, 0 errors):
+1. **팀 편성 → 꾸미기: the row names vanished.** Since v55 the hat and trail rows hold 16+ chips and each name (모자 / 트레일 / 펭귄 해금) sat in the vertical middle of its tall row,
+   usually scrolled out of view — the trail chips ran straight into the penguin chips with no name in sight. → names sit at the top of their row and stay in view (`position:sticky`).
+2. **Portrait result: the achievement toast hid the main button.** 2026-12-12 moved it to a fixed 104 px above the bottom; on 🧊 원정 / ⭐ 컵 results the buttons sit higher, so
+   「🎁 강화 선택」 was covered for 2.6 s per achievement. → `achPlace` lifts it above every result button it would touch (still lets taps through; landscape unchanged).
+3. **Portrait result title split mid-word in Japanese** (「ステージ 1突 / 破！」 at 390 px; `resFit` only handled landscape). → `resFitP`: a title that needs two lines shrinks to fit one
+   (≥ 22 px, measured on the text itself — `scrollWidth` hides a centred line's overflow), a title still too long wraps as before.
+4. `hmFit` ran only from requestAnimationFrame: a frame that never came left 「ペンギン遠 / 征」 (seen in `v53live.js` shots). A timer runs it too.
+5. Test: `v36ctl.js tall zh` failed 3 of 3 — a random hit had left our penguin on the ice and Dash is (correctly) ignored while down; the test now stands it up first.
+Test: `br/wk1228.js <pc|tall|small|wide|wideS> <lang>` (row names in view at every scroll point, toast clear of every result button and the title, result title on one line in portrait, home tile name without animation frames).
