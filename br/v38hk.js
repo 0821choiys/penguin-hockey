@@ -15,7 +15,7 @@ const fontCss=u=>{const f=[];if(/Fredoka|Jua/.test(u))f.push('jua/index.css','fr
 const SAVE=JSON.stringify({v:10,news18:true,points:900,types:['basic','fast','strong'],type:'strong',tut:{done:true,asked:true},hat:'none',rl:{intro:1},
   set:{quality:'low',cond:false,events:false,items:false,rules:'off',cine:'off',tod:'day',lang}});
 const OUT=path.join(__dirname,'shots','hk');fs.mkdirSync(OUT,{recursive:true});
-const LAB={ko:{poke:'뺏기',call:'패스 요청',shoot:'슛',pass:'패스'},en:{poke:'Poke',call:'Call',shoot:'Shoot',pass:'Pass'},zh:{poke:'抢断',call:'要球',shoot:'射门',pass:'传球'},ja:{poke:'スティール',call:'パス要求',shoot:'シュート',pass:'パス'}}[lang];
+const LAB={ko:{poke:'뺏기',call:'패스 요청',shoot:'슛',pass:'패스'},en:{poke:'Steal',call:'Call',shoot:'Shoot',pass:'Pass'},zh:{poke:'抢断',call:'要球',shoot:'射门',pass:'传球'},ja:{poke:'奪う',call:'パス要求',shoot:'シュート',pass:'パス'}}[lang];
 let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'PASS ':'FAIL ')+m);};
 (async()=>{
   const browser=await puppeteer.launch({args:[...chromium.args,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],executablePath:await chromium.executablePath(),headless:'shell',defaultViewport:VP});

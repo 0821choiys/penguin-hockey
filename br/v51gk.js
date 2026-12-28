@@ -35,8 +35,8 @@ const HANGUL=/[가-힣]/;
   const tap=async(sel)=>{const b=await page.$(sel);if(!b)throw new Error('no '+sel);await b.evaluate(e=>e.scrollIntoView({block:'center'}));await wait(120);const q=await b.boundingBox();
     if(VP.hasTouch)await page.touchscreen.tap(q.x+q.width/2,q.y+q.height/2);else await page.mouse.click(q.x+q.width/2,q.y+q.height/2);await wait(250);};
   const shot=async n=>{await page.screenshot({path:path.join(OUT,mode+'_'+lang+'_'+n+'.jpg'),type:'jpeg',quality:82});};
-  const spill=sel=>E(sel=>{const P=document.querySelector(sel);if(!P)return ['no panel'];const R=P.getBoundingClientRect(),out=[];
-    P.querySelectorAll('button,small,b,span,.pc,.gk-t').forEach(e=>{if(!e.offsetParent)return;const q=e.getBoundingClientRect();if(q.width<1)return;
+  const spill=sel=>E(sel=>{const P=document.querySelector(sel);if(!P)return ['no panel'];const R=(P.querySelector('.pbody')||P).getBoundingClientRect(),out=[];   // the scrolling body clips (weekly 2026-11-30: ja badge / 🥅 button were cut there)
+    P.querySelectorAll('button,small,b,span,.pc,.gk-t,.gk-free').forEach(e=>{if(!e.offsetParent)return;const q=e.getBoundingClientRect();if(q.width<1)return;
       if(q.left<R.left-2||q.right>R.right+2)out.push((e.className||e.tagName)+':'+(e.textContent||'').trim().slice(0,20));
       if((e.tagName==='BUTTON')&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).whiteSpace==='nowrap')out.push('cut:'+(e.textContent||'').trim().slice(0,20));});return out.slice(0,6);},sel);
   // ---- 1) the 뽑기 tab: 🐧 / 🥅 ----

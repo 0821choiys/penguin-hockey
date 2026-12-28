@@ -1,0 +1,3 @@
+/* v55: shape trails in the squad chips, the 펭귄 해금 row points to 뽑기 */
+.sq-chip.sq-shape{box-shadow:inset 0 0 0 1px rgba(160,212,255,.45)}
+.sq-chip.sq-get small{color:#9fdcff}
